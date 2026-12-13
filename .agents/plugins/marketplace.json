@@ -1,0 +1,16 @@
+{
+  "name": "mixi-labs",
+  "interface": {
+    "displayName": "Mixi Labs"
+  },
+  "plugins": [
+    {
+      "name": "codex-outline",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-outline"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

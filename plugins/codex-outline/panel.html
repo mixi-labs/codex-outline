@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>当前回答大纲</title>
+<style>
+:root {color-scheme:light dark;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:CanvasText}
+* {box-sizing:border-box}
+html, body {height:100%;overflow:hidden}
+body {margin:0;display:flex;flex-direction:column;background:Canvas}
+header {position:relative;flex:none;margin:0 18px 4px;padding:14px 5px 11px;border-bottom:1px solid color-mix(in srgb,CanvasText 10%,transparent)}
+#question {margin:0;font:500 13px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:color-mix(in srgb,CanvasText 70%,Canvas);white-space:pre-line;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+header.long #question {margin-right:24px;cursor:pointer}
+header.expanded #question {display:block;max-height:35vh;overflow-y:auto;overscroll-behavior:contain}
+#toggle {position:absolute;top:11px;right:-2px;width:26px;height:26px;padding:0;border:0;border-radius:6px}
+#toggle::after {content:"";display:block;margin:auto;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#toggle[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+nav {display:grid;align-content:start;gap:2px;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:0 12px 32px}
+nav:empty {display:none}
+button {appearance:none;background:transparent;border:0;border-inline-start:2px solid transparent;border-radius:2px;color:inherit;cursor:pointer;text-align:start;font:inherit;padding:6px 9px;padding-inline-start:calc(9px + var(--depth,0)*13px);overflow-wrap:anywhere}
+button[data-root] {font-weight:600;margin-top:6px}
+button:not([data-root]) {font-size:13px;color:color-mix(in srgb,CanvasText 76%,Canvas)}
+button:hover {background:color-mix(in srgb,currentColor 6%,transparent)}
+nav button[aria-current=true] {color:CanvasText;background:color-mix(in srgb,currentColor 7%,transparent);border-inline-start-color:currentColor;font-weight:600}
+button:focus-visible {outline:2px solid Highlight;outline-offset:-2px}
+#status {margin:8px 22px;color:GrayText}
+</style>
+<header hidden>
+  <h1 id="question"></h1>
+  <button type="button" id="toggle" aria-controls="question" aria-expanded="false" aria-label="展开提问" hidden></button>
+</header>
+<nav aria-label="当前回答的标题"></nav><p id="status" role="status">正在连接桌面端…</p>
+<script>
+const nav = document.querySelector('nav');
+const status = document.querySelector('#status');
+const header = document.querySelector('header');
+const question = document.querySelector('#question');
+const toggle = document.querySelector('#toggle');
+function expandQuestion(expanded) {
+  header.classList.toggle('expanded', expanded);
+  toggle.setAttribute('aria-expanded', String(expanded));
+  toggle.setAttribute('aria-label', expanded ? '收起提问' : '展开提问');
+  question.scrollTop = 0;
+}
+function fitQuestion() {
+  // Measure at full width so the chevron itself cannot cause an extra line.
+  header.classList.remove('long');
+  const long = !header.hidden && question.scrollHeight > 2 * parseFloat(getComputedStyle(question).lineHeight) + 1;
+  header.classList.toggle('long', long);
+  toggle.hidden = !long;
+  if (!long && header.classList.contains('expanded')) expandQuestion(false);
+}
+toggle.addEventListener('click', () => expandQuestion(!header.classList.contains('expanded')));
+question.addEventListener('click', () => {
+  if (!toggle.hidden && window.getSelection().isCollapsed) toggle.click();
+});
+window.addEventListener('resize', fitQuestion);
+const pending = new Map();
+let nextId = 1;
+let busy = false;
+let ready = false;
+let previousSelection = -1;
+let manualScrollUntil = 0;
+function markManualScroll() {
+  manualScrollUntil = performance.now() + 1500;
+}
+nav.addEventListener('wheel', markManualScroll, {passive:true});
+nav.addEventListener('touchmove', markManualScroll, {passive:true});
+nav.addEventListener('pointerdown', markManualScroll);
+nav.addEventListener('keydown', event => {
+  if (['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)) markManualScroll();
+});
+function send(method, params, id) {
+  window.parent.postMessage({jsonrpc:'2.0',method,params,...(id === undefined ? {} : {id})}, '*');
+}
+function rpc(method, params) {
+  const id = nextId++;
+  return new Promise((resolve,reject) => {
+    const timer = setTimeout(() => {pending.delete(id); reject(new Error('连接超时，请重新打开大纲。'));}, 12000);
+    pending.set(id,{resolve,reject,timer});
+    send(method,params,id);
+  });
+}
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.data?.jsonrpc !== '2.0') return;
+  const msg = event.data;
+  if (!pending.has(msg.id)) return;
+  const task = pending.get(msg.id);
+  clearTimeout(task.timer);
+  pending.delete(msg.id);
+  if (msg.error) task.reject(new Error(msg.error.message)); else task.resolve(msg.result);
+});
+function render(data, fromClick = false) {
+  const items = data.items || [];
+  const selected = items.findIndex(item => item.id === data.selected);
+  // AX handles can be renewed without a change in the visible answer.
+  const first = nav.firstElementChild;
+  const prompt = data.question || '';
+  const changedQuestion = question.textContent !== prompt;
+  if (changedQuestion) {
+    question.textContent = prompt;
+    header.hidden = !prompt;
+    expandQuestion(false);
+    fitQuestion();
+  }
+  const newAnswer = changedQuestion || (items.length > 0 && (!first || first.textContent !== items[0].title));
+  while (nav.childElementCount > items.length) nav.lastElementChild.remove();
+  items.forEach((item, index) => {
+    let button = nav.children[index];
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      nav.append(button);
+    }
+    if (button.textContent !== item.title) button.textContent = item.title;
+    if (button.dataset.id !== item.id) button.dataset.id = item.id;
+    const depth = String(Math.min(5,item.depth));
+    if (button.style.getPropertyValue('--depth') !== depth) {
+      button.toggleAttribute('data-root', item.depth === 0);
+      button.style.setProperty('--depth', depth);
+    }
+    if (index === selected) {
+      if (!button.hasAttribute('aria-current')) button.setAttribute('aria-current','true');
+    } else {
+      button.removeAttribute('aria-current');
+    }
+  });
+  const message = data.message || '';
+  if (status.textContent !== message) status.textContent = message;
+  status.hidden = !message;
+
+  // Only a new answer or a real change of section may move the directory.
+  // The next poll after manual scrolling never recenters a stationary selection.
+  if (newAnswer) nav.scrollTop = 0;
+  const follow = selected !== previousSelection && performance.now() >= manualScrollUntil;
+  if (selected >= 0 && !fromClick && (newAnswer || follow)) {
+    const bounds = nav.getBoundingClientRect();
+    const row = nav.children[selected].getBoundingClientRect();
+    if (row.top < bounds.top) nav.scrollTop += row.top - bounds.top;
+    else if (row.bottom > bounds.bottom) nav.scrollTop += row.bottom - bounds.bottom;
+  }
+  previousSelection = selected;
+}
+let revision;
+let sequence = 0;
+let jumping = false;
+async function perform(id) {
+  const request = ++sequence;
+  const args = id ? {id} : (revision ? {knownRevision: revision} : {});
+  try {
+    const result = await rpc('tools/call', {
+      name: id ? 'jump_to_heading' : 'read_outline',
+      arguments: args
+    });
+    if (request !== sequence) return;
+    const data = result?._meta?.outline;
+    if (result?.isError || !data) throw new Error('读取失败，请重新打开大纲。');
+    if (data.changed === false) return;
+    render(data, Boolean(id));
+    revision = data.revision;
+  } catch (error) {
+    if (request === sequence) throw error;
+  }
+}
+function errorMessage(e) {
+  revision = undefined;
+  render({items:[],message:e.message || '连接失败，请重新打开大纲。'});
+}
+async function refresh() {
+  if (!ready || document.hidden || busy || jumping) return;
+  busy = true;
+  try {await perform();} catch(e) {errorMessage(e);} finally {busy = false;}
+}
+nav.addEventListener('click',async event => {
+  const id = event.target.closest('button')?.dataset.id;
+  if (!id || jumping) return;
+  jumping = true;
+  try {
+    await perform(id);
+  } catch (e) {
+    errorMessage(e);
+  } finally {
+    jumping = false;
+  }
+});
+document.addEventListener('visibilitychange',() => {if (!document.hidden) refresh();});
+(async () => {
+  await rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'codex-outline',version:'0.3.0'},appCapabilities:{}});
+  send('ui/notifications/initialized',{});
+  ready = true;
+  await refresh();
+  setInterval(refresh,1000);
+})().catch(errorMessage);
+</script>
+</html>
