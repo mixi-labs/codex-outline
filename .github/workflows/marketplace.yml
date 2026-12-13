@@ -1,0 +1,47 @@
+name: Codex marketplace
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref_type != 'tag'
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: ./scripts/build-dist.sh
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    concurrency: codex-outline-dist
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Build and verify both architectures
+        run: ./scripts/build-dist.sh "$GITHUB_REF_NAME"
+      - name: Sign with Developer ID and notarize
+        if: vars.APPLE_SIGNING == 'true'
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: ./scripts/sign-dist.sh
+      - name: Report ad hoc signing
+        if: vars.APPLE_SIGNING != 'true'
+        run: echo "::warning::Ad hoc signature only. No Developer ID or Apple notarization."
+      - name: Publish the verified plugin to dist
+        run: ./scripts/publish-dist.sh "$GITHUB_REF_NAME"

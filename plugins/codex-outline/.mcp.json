@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "outline": {
+      "command": "./bin/outline",
+      "cwd": ".",
+      "args": []
+    }
+  }
+}

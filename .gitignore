@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+._*
+
+# Local build products
+/plugins/codex-outline/bin/
+.build/
+*.dSYM/
+
+# Local configuration and diagnostics
+.env
+.env.*
+!.env.example
+*.log
+*.xcuserstate
+xcuserdata/
+
+# Signing material
+*.p12
+*.p8
+*.keychain-db
+__pycache__/

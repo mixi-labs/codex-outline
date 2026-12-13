@@ -1,0 +1,1 @@
+{"name":"outline-local","interface":{"displayName":"Outline Local"},"plugins":[{"name":"codex-outline","source":{"source":"local","path":"./plugins/codex-outline"},"category":"Productivity"}]}
