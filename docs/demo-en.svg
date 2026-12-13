@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="558" viewBox="0 0 960 558" role="img" aria-labelledby="label desc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+<title id="label">Codex Outline</title>
+<desc id="desc">Codex Outline · How do I read a CSV in Python?</desc>
+<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><clipPath id="clip"><rect x="75" y="48" width="502" height="444"/></clipPath></defs>
+<rect x="0.5" y="0.5" width="959" height="557" rx="14" fill="#fff" stroke="#dcdedf"/>
+<path d="M1 46.5h958M641.5 1v556" fill="none" stroke="#e7e7e7"/>
+<circle cx="20" cy="23" r="6" fill="#ff6059"/><circle cx="39" cy="23" r="6" fill="#ffbd44"/><circle cx="58" cy="23" r="6" fill="#29c940"/>
+<path transform="translate(82 15) scale(0.92)" d="M4 1h12q3 0 3 3v10q0 3-3 3H4q-3 0-3-3V4q0-3 3-3ZM7 1v16" fill="none" stroke="#4d5054" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(122 16) scale(1)" d="M7 1L1 7l6 6M21 1l6 6-6 6" fill="none" stroke="#a4a6a8" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="175" y="28" font-size="14" font-weight="600" fill="#1e2023" >Order export</text>
+<path transform="translate(276 21) scale(1)" d="M0 0l4 4 4-4" fill="none" stroke="#787a7c" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(532 23) scale(1)" d="M0 0h.1M6 0h.1M12 0h.1" fill="none" stroke="#393b3c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(569 14) scale(0.98)" d="M1 9v6q0 2 2 2h11q2 0 2-2V9M8.5 11V0M5 4l3.5-4L12 4" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(606 15) scale(1)" d="M1 4a2 2 0 1 1 4 0a2 2 0 1 1-4 0M1 13a2 2 0 1 1 4 0a2 2 0 1 1-4 0M10 4h7M10 13h7" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="650" y="8" width="184" height="30" rx="8" fill="#f1f1f2" />
+<path transform="translate(663 15) scale(0.92)" d="M9 16a8 8 0 1 1 7-5q-1 3-4 2L5 6M6 10l5-5 2 2-5 5Z" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="687" y="28" font-size="14" font-weight="550" fill="#1e2023" >Codex Outline</text>
+<path transform="translate(814 19) scale(1)" d="M0 0l8 8M0 8L8 0" fill="none" stroke="#818387" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(848 16) scale(1)" d="M0 7h14M7 0v14" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(897 16) scale(0.95)" d="M1 9v5h5M9 1h5v5" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(924 15) scale(0.94)" d="M4 1h12q3 0 3 3v10q0 3-3 3H4q-3 0-3-3V4q0-3 3-3ZM13 1v16" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<g clip-path="url(#clip)"><g id="paper" transform="translate(77 0)"><g id="paper0" visibility="visible">
+ <rect x="228" y="67" width="269" height="39" rx="18" fill="#f2f2f2" />
+ <text x="479" y="92" font-size="16" font-weight="450" fill="#202427" text-anchor="end">How do I read a CSV in Python?</text>
+ <text x="0" y="153" font-size="22" font-weight="650" fill="#191b1d" id="h0-0">Read the orders file</text><text x="0" y="184" font-size="16" font-weight="400" fill="#323436" >Use Python’s built-in csv module to read orders.csv.</text>
+<text x="0" y="235" font-size="18" font-weight="650" fill="#191b1d" id="h0-1">Read by column name</text><text x="0" y="262" font-size="16" font-weight="400" fill="#323436" >For small files, use DictReader to load each row as a dictionary.</text><g transform="translate(0 279)">
+ <rect x="0" y="0" width="497" height="120" rx="14" fill="#f6f6f6" />
+ <path transform="translate(16 14) scale(0.95)" d="M4 1L0 6l4 5M13 1l4 5-4 5M10 0L7 12" fill="none" stroke="#45474b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="25" font-size="13" font-weight="550" fill="#484b4f" >Python</text>
+ <g transform="translate(465 12)"><path transform="translate(0 0) scale(0.92)" d="M6 4V3q0-2 2-2h6q2 0 2 2v6q0 2-2 2h-1 M3 6h6q2 0 2 2v6q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z" fill="none" stroke="#616369" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="16" y="53" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">import</tspan> csv</text>
+<text x="16" y="75" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">with</tspan> open(<tspan fill="#087148">"orders.csv"</tspan>, newline=<tspan fill="#087148">""</tspan>) <tspan fill="#8050aa">as</tspan> f:</text>
+<text x="16" y="97" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">    rows = list(csv.DictReader(f))</text>
+</g>
+<text x="0" y="433" font-size="18" font-weight="650" fill="#191b1d" id="h0-2">Inspect the first order</text><text x="0" y="460" font-size="16" font-weight="400" fill="#323436" >If the file has data, rows[0] contains the first order.</text>
+<text x="0" y="511" font-size="22" font-weight="650" fill="#191b1d" id="h0-3">Check the data</text><text x="0" y="542" font-size="16" font-weight="400" fill="#323436" >Check the column names and amounts before adding up sales.</text>
+<text x="0" y="593" font-size="18" font-weight="650" fill="#191b1d" id="h0-4">Check column names</text><text x="0" y="620" font-size="16" font-weight="400" fill="#323436" >Look for the id and amount columns.</text>
+<text x="0" y="671" font-size="18" font-weight="650" fill="#191b1d" id="h0-5">Convert amounts</text><text x="0" y="698" font-size="16" font-weight="400" fill="#323436" >Use Decimal to convert the amount in each row.</text>
+<text x="0" y="749" font-size="22" font-weight="650" fill="#191b1d" id="h0-6">Summarize orders</text><text x="0" y="780" font-size="16" font-weight="400" fill="#323436" >Group orders by date and add up the amounts.</text>
+<text x="0" y="831" font-size="18" font-weight="650" fill="#191b1d" id="h0-7">Save the results</text><text x="0" y="858" font-size="16" font-weight="400" fill="#323436" >Write the summary to a new file.</text></g>
+<g id="paper1" visibility="hidden">
+ <rect x="229" y="67" width="268" height="39" rx="18" fill="#f2f2f2" />
+ <text x="479" y="92" font-size="16" font-weight="450" fill="#202427" text-anchor="end">How do I export orders to CSV?</text>
+ <text x="0" y="153" font-size="22" font-weight="650" fill="#191b1d" id="h1-0">Read orders in batches</text><text x="0" y="184" font-size="16" font-weight="400" fill="#323436" >Fetch and write 1,000 orders at a time.</text>
+<text x="0" y="235" font-size="18" font-weight="650" fill="#191b1d" id="h1-1">Page by order ID</text><text x="0" y="262" font-size="16" font-weight="400" fill="#323436" >Set last_id to the final order ID in the previous batch.</text><g transform="translate(0 279)">
+ <rect x="0" y="0" width="497" height="120" rx="14" fill="#f6f6f6" />
+ <path transform="translate(16 14) scale(0.95)" d="M4 1L0 6l4 5M13 1l4 5-4 5M10 0L7 12" fill="none" stroke="#45474b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="25" font-size="13" font-weight="550" fill="#484b4f" >SQL</text>
+ <g transform="translate(465 12)"><path transform="translate(0 0) scale(0.92)" d="M6 4V3q0-2 2-2h6q2 0 2 2v6q0 2-2 2h-1 M3 6h6q2 0 2 2v6q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z" fill="none" stroke="#616369" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="16" y="53" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">SELECT</tspan> id, amount <tspan fill="#8050aa">FROM</tspan> orders</text>
+<text x="16" y="75" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">WHERE</tspan> id > :last_id</text>
+<text x="16" y="97" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">ORDER BY</tspan> id <tspan fill="#8050aa">LIMIT</tspan> <tspan fill="#a04b19">1000</tspan></text>
+</g>
+<text x="0" y="433" font-size="22" font-weight="650" fill="#191b1d" id="h1-2">Write the CSV file</text><text x="0" y="464" font-size="16" font-weight="400" fill="#323436" >Open orders.csv once in write mode for the entire export.</text>
+<text x="0" y="515" font-size="18" font-weight="650" fill="#191b1d" id="h1-3">Write each batch</text><text x="0" y="542" font-size="16" font-weight="400" fill="#323436" >Write the header once, then add each batch of orders.</text><g transform="translate(0 559)">
+ <rect x="0" y="0" width="497" height="142" rx="14" fill="#f6f6f6" />
+ <path transform="translate(16 14) scale(0.95)" d="M4 1L0 6l4 5M13 1l4 5-4 5M10 0L7 12" fill="none" stroke="#45474b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="25" font-size="13" font-weight="550" fill="#484b4f" >Python</text>
+ <g transform="translate(465 12)"><path transform="translate(0 0) scale(0.92)" d="M6 4V3q0-2 2-2h6q2 0 2 2v6q0 2-2 2h-1 M3 6h6q2 0 2 2v6q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z" fill="none" stroke="#616369" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="16" y="53" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">writer = csv.writer(f)</text>
+<text x="16" y="75" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">writer.writerow([<tspan fill="#087148">"id"</tspan>, <tspan fill="#087148">"amount"</tspan>])</text>
+<text x="16" y="97" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">for</tspan> batch <tspan fill="#8050aa">in</tspan> batches:</text>
+<text x="16" y="119" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">    writer.writerows(batch)</text>
+</g>
+<text x="0" y="735" font-size="18" font-weight="650" fill="#191b1d" id="h1-4">Handle missing amounts</text><text x="0" y="762" font-size="16" font-weight="400" fill="#323436" >Leave missing amounts blank to distinguish them from zero.</text>
+<text x="0" y="813" font-size="22" font-weight="650" fill="#191b1d" id="h1-5">Verify the export</text><text x="0" y="844" font-size="16" font-weight="400" fill="#323436" >Check the order count and spot-check a few amounts.</text>
+<text x="0" y="895" font-size="18" font-weight="650" fill="#191b1d" id="h1-6">Count the rows</text><text x="0" y="922" font-size="16" font-weight="400" fill="#323436" >The row count, minus the header, should match the order count.</text>
+<text x="0" y="973" font-size="18" font-weight="650" fill="#191b1d" id="h1-7">Spot-check amounts</text><text x="0" y="1000" font-size="16" font-weight="400" fill="#323436" >Match each amount to its original order ID.</text><g transform="translate(0 1017)">
+ <rect x="0" y="0" width="497" height="120" rx="14" fill="#f6f6f6" />
+ <path transform="translate(16 14) scale(0.95)" d="M4 1L0 6l4 5M13 1l4 5-4 5M10 0L7 12" fill="none" stroke="#45474b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="25" font-size="13" font-weight="550" fill="#484b4f" >CSV</text>
+ <g transform="translate(465 12)"><path transform="translate(0 0) scale(0.92)" d="M6 4V3q0-2 2-2h6q2 0 2 2v6q0 2-2 2h-1 M3 6h6q2 0 2 2v6q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z" fill="none" stroke="#616369" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="16" y="53" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">id,amount</text>
+<text x="16" y="75" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">1001,29.90</text>
+<text x="16" y="97" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">1002,58.00</text>
+</g></g></g></g>
+<rect x="75" y="477" width="502" height="16" fill="url(#fade)"/><g id="rail"><path id="tick0" d="M18 146h6" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick1" d="M18 160h11" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick2" d="M18 174h9" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick3" d="M18 188h17" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick4" d="M18 202h27" stroke="#202123" stroke-width="2.2"/><path id="tick5" d="M18 216h12" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick6" d="M18 230h12" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick7" d="M18 244h16" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick8" d="M18 258h10" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick9" d="M18 272h6" stroke="#d1d3d4" stroke-width="2.2"/></g>
+<g id="peek" visibility="hidden"><rect x="55" y="206" width="273" height="57" rx="12" fill="#fff" stroke="#d7d8da"/><text x="69" y="228" font-size="14" font-weight="600" fill="#1e2023" >How do I export orders to CSV?</text><text x="69" y="248" font-size="13" font-weight="400" fill="#787b7e" >Read orders in batches</text><path transform="translate(301 220) scale(1)" d="M0 1q0-1 1-1h8q1 0 1 1v12l-5-3-5 3Z" fill="none" stroke="#93969a" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(0 48)"><rect x="77" y="451" width="497" height="46" rx="19" fill="white" stroke="#dedfe0"/>
+<path transform="translate(95 467) scale(1)" d="M0 7h14M7 0v14" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(129 466) scale(0.9)" d="M1 5L9 1l7 4v4q0 6-7 9-8-3-8-9Z" fill="none" stroke="#626569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(496 466) scale(0.92)" d="M5 3a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM1 8a7 7 0 0 0 14 0M8 15v3" fill="none" stroke="#616466" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="549" cy="474" r="15" fill="#e7e8e8"/><path transform="translate(543 467) scale(1)" d="M6 13V1M0 7l6-6 6 6" fill="none" stroke="#8b8d90" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+</g><g id="fallback">
+<text x="668" y="80" font-size="15" font-weight="500" fill="#515151" >How do I read a CSV in Python?</text><path transform="translate(663 96) scale(1)" d="M0 0h274" fill="none" stroke="#e5e5e5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="656" y="107" width="287" height="38" rx="2" fill="#ededed" /><rect x="656" y="107" width="2" height="38" rx="0" fill="#202123" />
+<text x="668" y="132" font-size="16" font-weight="600" fill="#1e2023" >Read the orders file</text>
+<text x="684" y="174" font-size="15" font-weight="400" fill="#1e2023" >Read by column name</text>
+<text x="684" y="216" font-size="15" font-weight="400" fill="#1e2023" >Inspect the first order</text>
+<text x="668" y="258" font-size="16" font-weight="600" fill="#1e2023" >Check the data</text>
+<text x="684" y="300" font-size="15" font-weight="400" fill="#1e2023" >Check column names</text>
+<text x="684" y="342" font-size="15" font-weight="400" fill="#1e2023" >Convert amounts</text>
+<text x="668" y="384" font-size="16" font-weight="600" fill="#1e2023" >Summarize orders</text>
+<text x="684" y="426" font-size="15" font-weight="400" fill="#1e2023" >Save the results</text>
+</g>
+<g id="cursor" transform="translate(39 228)">
+<circle id="ring" r="0" stroke="#3282f6" fill="none" stroke-width="2"/>
+<path transform="translate(0 0) scale(0.86)" d="M0 0L0 23L6 17L11 28L16 25L11 15L21 15Z" fill="#141516" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

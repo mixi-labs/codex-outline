@@ -1,57 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 518" width="960" height="518" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" role="img" aria-labelledby="name description">
-<title id="name">Codex Outline · 当前回答大纲</title>
-<desc id="description">选择提问后，右侧列出本次回答的多级标题。点击标题跳转，滚动正文时高亮跟随。</desc>
-<defs><clipPath id="viewport"><rect x="76" y="76" width="501" height="414"/></clipPath></defs>
-<rect x="0" y="0" width="960" height="518" rx="0" fill="#182629" />
-<rect x="18" y="66" width="924" height="434" rx="13" fill="#fff" />
-<g stroke="#8ce1c7" stroke-width="3" stroke-linecap="round"><path d="M26 25h20M33 33h13M33 41h13"/></g>
-<text x="60" y="40" font-size="20" font-weight="650" fill="#fff" >Codex Outline</text>
-<g id="stage-0" transform="translate(286 0)">
-<circle cx="0" cy="34" r="14" fill="#8ce1c7"/>
-<text x="0" y="39" font-size="14" font-weight="650" fill="#12372e" text-anchor="middle">1</text><text x="24" y="40" font-size="17" font-weight="600" fill="#ffffff" >切换轮次</text></g>
-<g id="stage-1" transform="translate(504 0)">
-<circle cx="0" cy="34" r="14" fill="#354347"/>
-<text x="0" y="39" font-size="14" font-weight="650" fill="#d5dede" text-anchor="middle">2</text><text x="24" y="40" font-size="17" font-weight="600" fill="#b8c6c6" >点击标题跳转</text></g>
-<g id="stage-2" transform="translate(722 0)">
-<circle cx="0" cy="34" r="14" fill="#354347"/>
-<text x="0" y="39" font-size="14" font-weight="650" fill="#d5dede" text-anchor="middle">3</text><text x="24" y="40" font-size="17" font-weight="600" fill="#b8c6c6" >滚动正文联动</text></g>
-<path d="M463 29l5 5-5 5M681 29l5 5-5 5" stroke="#768789" stroke-width="1.6" fill="none"/>
-<path d="M602 66V500" stroke="#e2e7e8"/>
-<g clip-path="url(#viewport)"><g id="paper" transform="translate(78 0)"><g id="turn-0">
- <rect x="223" y="84" width="271" height="44" rx="16" fill="#eef2f3" /><text x="478" y="112" font-size="16" font-weight="500" fill="#162226" text-anchor="end">如何用 Python 读取 CSV？</text>
- <g transform="translate(0 155)"><text x="0" y="30" font-size="24" font-weight="650" fill="#172126" id="heading-0-0">一、打开文件</text>
-<text x="0" y="129" font-size="19" font-weight="650" fill="#172126" id="heading-0-1">指定编码</text>
-<text x="0" y="299" font-size="19" font-weight="650" fill="#172126" id="heading-0-2">读取表头</text>
-<text x="0" y="467" font-size="24" font-weight="650" fill="#172126" id="heading-0-3">二、逐行解析</text>
-<text x="0" y="560" font-size="19" font-weight="650" fill="#172126" id="heading-0-4">按列名取值</text>
-<text x="0" y="655" font-size="19" font-weight="650" fill="#172126" id="heading-0-5">跳过空行</text>
-<text x="0" y="775" font-size="24" font-weight="650" fill="#172126" id="heading-0-6">三、检查数据</text><text x="0" y="61" font-size="16" font-weight="400" fill="#414d51" >用 Python 标准库里的 csv 模块就能读取订单文件。</text><text x="0" y="160" font-size="16" font-weight="400" fill="#414d51" >如果表头带有 BOM，用 utf-8-sig 可以去掉这个前缀。</text><rect x="0" y="184" width="492" height="74" rx="10" fill="#f1f5f6" /><text x="16" y="213" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">import csv</text><text x="16" y="238" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">encoding = "utf-8-sig"</text><text x="0" y="330" font-size="16" font-weight="400" fill="#414d51" >DictReader 默认把第一行作为列名，后续每行都是一个字典。</text><rect x="0" y="352" width="492" height="49" rx="10" fill="#f1f5f6" /><text x="16" y="381" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">reader = csv.DictReader(file)</text></g></g><g id="other" visibility="hidden"><g id="turn-1">
- <rect x="223" y="84" width="271" height="44" rx="16" fill="#eef2f3" /><text x="478" y="112" font-size="16" font-weight="500" fill="#162226" text-anchor="end">如何把订单分批写入 CSV？</text>
- <g transform="translate(0 155)"><text x="0" y="30" font-size="24" font-weight="650" fill="#172126" id="heading-1-0">一、分批读取订单</text>
-<text x="0" y="128" font-size="19" font-weight="650" fill="#172126" id="heading-1-1">选择分页字段</text>
-<text x="0" y="287" font-size="19" font-weight="650" fill="#172126" id="heading-1-2">设定批次大小</text>
-<text x="0" y="441" font-size="24" font-weight="650" fill="#172126" id="heading-1-3">二、分批写入 CSV</text>
-<text x="0" y="542" font-size="19" font-weight="650" fill="#172126" id="heading-1-4">逐批追加订单</text>
-<text x="0" y="784" font-size="19" font-weight="650" fill="#172126" id="heading-1-5">处理空值</text>
-<text x="0" y="986" font-size="24" font-weight="650" fill="#172126" id="heading-1-6">三、核对导出结果</text>
-<text x="0" y="1240" font-size="19" font-weight="650" fill="#172126" id="heading-1-7">检查分页边界</text><text x="0" y="61" font-size="16" font-weight="400" fill="#414d51" >每批只取一部分订单，写完后再读取下一批。</text><text x="0" y="159" font-size="16" font-weight="400" fill="#414d51" >按唯一且递增的订单 ID 排序，记下本批最后一条记录。</text><rect x="0" y="181" width="492" height="74" rx="10" fill="#f1f5f6" /><text x="16" y="210" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">SELECT id, amount FROM orders</text><text x="16" y="235" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">WHERE id > ? ORDER BY id LIMIT 1000</text><text x="0" y="319" font-size="16" font-weight="400" fill="#414d51" >先从每批 1,000 条开始，再根据可用内存调整。</text><text x="0" y="353" font-size="16" font-weight="400" fill="#414d51" >整批处理完成后，保存最后一个订单 ID。</text><text x="0" y="473" font-size="16" font-weight="400" fill="#414d51" >打开文件后先写一次表头，再逐批追加数据。</text><text x="0" y="573" font-size="16" font-weight="400" fill="#414d51" >在循环外打开文件，避免每次写入都覆盖上一批。</text><rect x="0" y="593" width="492" height="149" rx="10" fill="#f1f5f6" /><text x="16" y="622" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">with open("orders.csv", "w", newline="") as f:</text><text x="16" y="647" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">    writer = csv.writer(f)</text><text x="16" y="672" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">    writer.writerow(["id", "amount"])</text><text x="16" y="697" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">    for batch in order_batches:</text><text x="16" y="722" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">        writer.writerows(batch)</text><text x="0" y="815" font-size="16" font-weight="400" fill="#414d51" >把缺失的金额写成空字符串，保留金额为零的订单。</text><rect x="0" y="836" width="492" height="74" rx="10" fill="#f1f5f6" /><text x="16" y="865" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">amount = "" if amount is None else amount</text><text x="16" y="890" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">writer.writerow([order_id, amount])</text><text x="0" y="1018" font-size="16" font-weight="400" fill="#414d51" >先排除表头，再比较文件记录数和实际导出的订单数。</text><rect x="0" y="1041" width="492" height="124" rx="10" fill="#f1f5f6" /><text x="16" y="1070" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">with open("orders.csv", newline="") as f:</text><text x="16" y="1095" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">    rows = csv.DictReader(f)</text><text x="16" y="1120" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">    count = sum(1 for row in rows)</text><text x="16" y="1145" font-size="14" font-weight="500" fill="#155e59" font-family="Menlo, monospace" xml:space="preserve">    assert count == exported_count</text><text x="0" y="1279" font-size="16" font-weight="400" fill="#414d51" >检查各批次的起止 ID，确认没有跳过或重复写入订单。</text><text x="0" y="1313" font-size="16" font-weight="400" fill="#414d51" >最后抽样比较原始订单和导出记录的字段值。</text></g></g></g></g></g>
-<g id="rail" stroke-linecap="round" stroke-width="3"><path id="a0" d="M37 165h22" stroke="#172126"/><path id="a1" d="M37 193h12" stroke="#abb5b8"/></g>
-<g id="hover" visibility="hidden"><rect x="70" y="169" width="274" height="48" rx="12" fill="#fff" stroke="#bac7c7"/><text x="87" y="199" font-size="16" font-weight="500" fill="#273237" >如何把订单分批写入 CSV？</text></g>
-<g id="outline-label" stroke="#293536" stroke-width="1.7" stroke-linecap="round"><path d="M629 93h1m5 0h11m-17 6h1m5 0h11m-17 6h1m5 0h11"/></g>
-<text x="658" y="105" font-size="16" font-weight="600" fill="#273237" >当前回答大纲</text>
-<path d="M602 124h340" stroke="#e2e7e8"/>
-<g id="outline">
-<text x="628" y="157" font-size="15" font-weight="500" fill="#515556" >如何用 Python 读取 CSV？</text><path d="M622 176h300" stroke="#e2e7e8"/>
-<rect x="616" y="188" width="312" height="38" rx="2" fill="#ededed" /><rect x="616" y="188" width="2" height="38" rx="0" fill="#131a1c" />
-<text x="628" y="213" font-size="16" font-weight="600" fill="#273237" >一、打开文件</text>
-<text x="643" y="253" font-size="15" font-weight="400" fill="#273237" >指定编码</text>
-<text x="643" y="293" font-size="15" font-weight="400" fill="#273237" >读取表头</text>
-<text x="628" y="333" font-size="16" font-weight="600" fill="#273237" >二、逐行解析</text>
-<text x="643" y="373" font-size="15" font-weight="400" fill="#273237" >按列名取值</text>
-<text x="643" y="413" font-size="15" font-weight="400" fill="#273237" >跳过空行</text>
-<text x="628" y="453" font-size="16" font-weight="600" fill="#273237" >三、检查数据</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="558" viewBox="0 0 960 558" role="img" aria-labelledby="label desc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+<title id="label">Codex Outline</title>
+<desc id="desc">Codex Outline · 如何用 Python 读取订单 CSV？</desc>
+<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><clipPath id="clip"><rect x="75" y="48" width="502" height="444"/></clipPath></defs>
+<rect x="0.5" y="0.5" width="959" height="557" rx="14" fill="#fff" stroke="#dcdedf"/>
+<path d="M1 46.5h958M641.5 1v556" fill="none" stroke="#e7e7e7"/>
+<circle cx="20" cy="23" r="6" fill="#ff6059"/><circle cx="39" cy="23" r="6" fill="#ffbd44"/><circle cx="58" cy="23" r="6" fill="#29c940"/>
+<path transform="translate(82 15) scale(0.92)" d="M4 1h12q3 0 3 3v10q0 3-3 3H4q-3 0-3-3V4q0-3 3-3ZM7 1v16" fill="none" stroke="#4d5054" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(122 16) scale(1)" d="M7 1L1 7l6 6M21 1l6 6-6 6" fill="none" stroke="#a4a6a8" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="175" y="28" font-size="14" font-weight="600" fill="#1e2023" >订单导出</text>
+<path transform="translate(242 21) scale(1)" d="M0 0l4 4 4-4" fill="none" stroke="#787a7c" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(532 23) scale(1)" d="M0 0h.1M6 0h.1M12 0h.1" fill="none" stroke="#393b3c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(569 14) scale(0.98)" d="M1 9v6q0 2 2 2h11q2 0 2-2V9M8.5 11V0M5 4l3.5-4L12 4" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(606 15) scale(1)" d="M1 4a2 2 0 1 1 4 0a2 2 0 1 1-4 0M1 13a2 2 0 1 1 4 0a2 2 0 1 1-4 0M10 4h7M10 13h7" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="650" y="8" width="184" height="30" rx="8" fill="#f1f1f2" />
+<path transform="translate(663 15) scale(0.92)" d="M9 16a8 8 0 1 1 7-5q-1 3-4 2L5 6M6 10l5-5 2 2-5 5Z" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="687" y="28" font-size="14" font-weight="550" fill="#1e2023" >当前回答大纲</text>
+<path transform="translate(814 19) scale(1)" d="M0 0l8 8M0 8L8 0" fill="none" stroke="#818387" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(848 16) scale(1)" d="M0 7h14M7 0v14" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(897 16) scale(0.95)" d="M1 9v5h5M9 1h5v5" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(924 15) scale(0.94)" d="M4 1h12q3 0 3 3v10q0 3-3 3H4q-3 0-3-3V4q0-3 3-3ZM13 1v16" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<g clip-path="url(#clip)"><g id="paper" transform="translate(77 0)"><g id="paper0" visibility="visible">
+ <rect x="233" y="67" width="264" height="39" rx="18" fill="#f2f2f2" />
+ <text x="479" y="92" font-size="16" font-weight="450" fill="#202427" text-anchor="end">如何用 Python 读取订单 CSV？</text>
+ <text x="0" y="153" font-size="22" font-weight="650" fill="#191b1d" id="h0-0">读取订单文件</text><text x="0" y="184" font-size="16" font-weight="400" fill="#323436" >用 Python 内置的 csv 模块就能读取订单，无需安装其他依赖。</text>
+<text x="0" y="235" font-size="18" font-weight="650" fill="#191b1d" id="h0-1">按列名读取</text><text x="0" y="262" font-size="16" font-weight="400" fill="#323436" >如果文件较小，可以用 DictReader 把每一行读成字典。</text><g transform="translate(0 279)">
+ <rect x="0" y="0" width="497" height="120" rx="14" fill="#f6f6f6" />
+ <path transform="translate(16 14) scale(0.95)" d="M4 1L0 6l4 5M13 1l4 5-4 5M10 0L7 12" fill="none" stroke="#45474b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="25" font-size="13" font-weight="550" fill="#484b4f" >Python</text>
+ <g transform="translate(465 12)"><path transform="translate(0 0) scale(0.92)" d="M6 4V3q0-2 2-2h6q2 0 2 2v6q0 2-2 2h-1 M3 6h6q2 0 2 2v6q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z" fill="none" stroke="#616369" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="16" y="53" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">import</tspan> csv</text>
+<text x="16" y="75" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">with</tspan> open(<tspan fill="#087148">"orders.csv"</tspan>, newline=<tspan fill="#087148">""</tspan>) <tspan fill="#8050aa">as</tspan> f:</text>
+<text x="16" y="97" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">    rows = list(csv.DictReader(f))</text>
 </g>
-<g id="pointer" transform="translate(49 227)">
-<circle id="pulse" r="0" fill="none" stroke="#008169" stroke-width="3"/>
-<path d="M0 0L2 24L8 18L14 29L19 26L13 16L22 15Z" stroke="white" stroke-width="2" stroke-linejoin="round" fill="#0c715e"/>
+<text x="0" y="433" font-size="18" font-weight="650" fill="#191b1d" id="h0-2">查看第一条订单</text><text x="0" y="460" font-size="16" font-weight="400" fill="#323436" >文件有数据时，rows[0] 就是第一条订单。</text>
+<text x="0" y="511" font-size="22" font-weight="650" fill="#191b1d" id="h0-3">检查数据</text><text x="0" y="542" font-size="16" font-weight="400" fill="#323436" >先检查列名和金额，再计算销售额。</text>
+<text x="0" y="593" font-size="18" font-weight="650" fill="#191b1d" id="h0-4">核对列名</text><text x="0" y="620" font-size="16" font-weight="400" fill="#323436" >确认文件包含 id 和 amount 两列。</text>
+<text x="0" y="671" font-size="18" font-weight="650" fill="#191b1d" id="h0-5">转换金额</text><text x="0" y="698" font-size="16" font-weight="400" fill="#323436" >用 Decimal 将金额字符串转换成十进制数。</text>
+<text x="0" y="749" font-size="22" font-weight="650" fill="#191b1d" id="h0-6">汇总订单</text><text x="0" y="780" font-size="16" font-weight="400" fill="#323436" >按日期统计订单量和销售额。</text>
+<text x="0" y="831" font-size="18" font-weight="650" fill="#191b1d" id="h0-7">保存结果</text><text x="0" y="858" font-size="16" font-weight="400" fill="#323436" >把汇总结果写入新文件。</text></g>
+<g id="paper1" visibility="hidden">
+ <rect x="261" y="67" width="236" height="39" rx="18" fill="#f2f2f2" />
+ <text x="479" y="92" font-size="16" font-weight="450" fill="#202427" text-anchor="end">如何批量导出订单到 CSV？</text>
+ <text x="0" y="153" font-size="22" font-weight="650" fill="#191b1d" id="h1-0">分批读取订单</text><text x="0" y="184" font-size="16" font-weight="400" fill="#323436" >每次查询 1,000 条订单，写完一批再读取下一批。</text>
+<text x="0" y="235" font-size="18" font-weight="650" fill="#191b1d" id="h1-1">按订单 ID 分页</text><text x="0" y="262" font-size="16" font-weight="400" fill="#323436" >将 last_id 设为上一批的最后一个订单 ID。</text><g transform="translate(0 279)">
+ <rect x="0" y="0" width="497" height="120" rx="14" fill="#f6f6f6" />
+ <path transform="translate(16 14) scale(0.95)" d="M4 1L0 6l4 5M13 1l4 5-4 5M10 0L7 12" fill="none" stroke="#45474b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="25" font-size="13" font-weight="550" fill="#484b4f" >SQL</text>
+ <g transform="translate(465 12)"><path transform="translate(0 0) scale(0.92)" d="M6 4V3q0-2 2-2h6q2 0 2 2v6q0 2-2 2h-1 M3 6h6q2 0 2 2v6q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z" fill="none" stroke="#616369" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="16" y="53" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">SELECT</tspan> id, amount <tspan fill="#8050aa">FROM</tspan> orders</text>
+<text x="16" y="75" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">WHERE</tspan> id > :last_id</text>
+<text x="16" y="97" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">ORDER BY</tspan> id <tspan fill="#8050aa">LIMIT</tspan> <tspan fill="#a04b19">1000</tspan></text>
+</g>
+<text x="0" y="433" font-size="22" font-weight="650" fill="#191b1d" id="h1-2">写入 CSV 文件</text><text x="0" y="464" font-size="16" font-weight="400" fill="#323436" >以写入模式打开 orders.csv，整个导出过程只打开一次文件。</text>
+<text x="0" y="515" font-size="18" font-weight="650" fill="#191b1d" id="h1-3">逐批写入</text><text x="0" y="542" font-size="16" font-weight="400" fill="#323436" >先写一行表头，再把每批订单的 ID 和金额写入文件。</text><g transform="translate(0 559)">
+ <rect x="0" y="0" width="497" height="142" rx="14" fill="#f6f6f6" />
+ <path transform="translate(16 14) scale(0.95)" d="M4 1L0 6l4 5M13 1l4 5-4 5M10 0L7 12" fill="none" stroke="#45474b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="25" font-size="13" font-weight="550" fill="#484b4f" >Python</text>
+ <g transform="translate(465 12)"><path transform="translate(0 0) scale(0.92)" d="M6 4V3q0-2 2-2h6q2 0 2 2v6q0 2-2 2h-1 M3 6h6q2 0 2 2v6q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z" fill="none" stroke="#616369" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="16" y="53" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">writer = csv.writer(f)</text>
+<text x="16" y="75" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">writer.writerow([<tspan fill="#087148">"id"</tspan>, <tspan fill="#087148">"amount"</tspan>])</text>
+<text x="16" y="97" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve"><tspan fill="#8050aa">for</tspan> batch <tspan fill="#8050aa">in</tspan> batches:</text>
+<text x="16" y="119" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">    writer.writerows(batch)</text>
+</g>
+<text x="0" y="735" font-size="18" font-weight="650" fill="#191b1d" id="h1-4">处理缺失金额</text><text x="0" y="762" font-size="16" font-weight="400" fill="#323436" >金额缺失时保留空值，避免与零元订单混淆。</text>
+<text x="0" y="813" font-size="22" font-weight="650" fill="#191b1d" id="h1-5">核对导出结果</text><text x="0" y="844" font-size="16" font-weight="400" fill="#323436" >先检查订单总数，再抽查几笔订单的金额。</text>
+<text x="0" y="895" font-size="18" font-weight="650" fill="#191b1d" id="h1-6">检查行数</text><text x="0" y="922" font-size="16" font-weight="400" fill="#323436" >扣除表头后，记录数应与查询到的订单数一致。</text>
+<text x="0" y="973" font-size="18" font-weight="650" fill="#191b1d" id="h1-7">抽查订单金额</text><text x="0" y="1000" font-size="16" font-weight="400" fill="#323436" >对照原始订单，核对 ID 和金额是否匹配。</text><g transform="translate(0 1017)">
+ <rect x="0" y="0" width="497" height="120" rx="14" fill="#f6f6f6" />
+ <path transform="translate(16 14) scale(0.95)" d="M4 1L0 6l4 5M13 1l4 5-4 5M10 0L7 12" fill="none" stroke="#45474b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="25" font-size="13" font-weight="550" fill="#484b4f" >CSV</text>
+ <g transform="translate(465 12)"><path transform="translate(0 0) scale(0.92)" d="M6 4V3q0-2 2-2h6q2 0 2 2v6q0 2-2 2h-1 M3 6h6q2 0 2 2v6q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z" fill="none" stroke="#616369" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="16" y="53" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">id,amount</text>
+<text x="16" y="75" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">1001,29.90</text>
+<text x="16" y="97" font-size="14" font-weight="400" fill="#242629" font-family="Menlo, monospace" xml:space="preserve">1002,58.00</text>
+</g></g></g></g>
+<rect x="75" y="477" width="502" height="16" fill="url(#fade)"/><g id="rail"><path id="tick0" d="M18 146h6" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick1" d="M18 160h11" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick2" d="M18 174h9" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick3" d="M18 188h17" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick4" d="M18 202h27" stroke="#202123" stroke-width="2.2"/><path id="tick5" d="M18 216h12" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick6" d="M18 230h12" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick7" d="M18 244h16" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick8" d="M18 258h10" stroke="#d1d3d4" stroke-width="2.2"/><path id="tick9" d="M18 272h6" stroke="#d1d3d4" stroke-width="2.2"/></g>
+<g id="peek" visibility="hidden"><rect x="55" y="206" width="227" height="57" rx="12" fill="#fff" stroke="#d7d8da"/><text x="69" y="228" font-size="14" font-weight="600" fill="#1e2023" >如何批量导出订单到 CSV？</text><text x="69" y="248" font-size="13" font-weight="400" fill="#787b7e" >分批读取订单</text><path transform="translate(256 220) scale(1)" d="M0 1q0-1 1-1h8q1 0 1 1v12l-5-3-5 3Z" fill="none" stroke="#93969a" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(0 48)"><rect x="77" y="451" width="497" height="46" rx="19" fill="white" stroke="#dedfe0"/>
+<path transform="translate(95 467) scale(1)" d="M0 7h14M7 0v14" fill="none" stroke="#242629" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(129 466) scale(0.9)" d="M1 5L9 1l7 4v4q0 6-7 9-8-3-8-9Z" fill="none" stroke="#626569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(496 466) scale(0.92)" d="M5 3a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM1 8a7 7 0 0 0 14 0M8 15v3" fill="none" stroke="#616466" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="549" cy="474" r="15" fill="#e7e8e8"/><path transform="translate(543 467) scale(1)" d="M6 13V1M0 7l6-6 6 6" fill="none" stroke="#8b8d90" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+</g><g id="fallback">
+<text x="668" y="80" font-size="15" font-weight="500" fill="#515151" >如何用 Python 读取订单 CSV？</text><path transform="translate(663 96) scale(1)" d="M0 0h274" fill="none" stroke="#e5e5e5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="656" y="107" width="287" height="38" rx="2" fill="#ededed" /><rect x="656" y="107" width="2" height="38" rx="0" fill="#202123" />
+<text x="668" y="132" font-size="16" font-weight="600" fill="#1e2023" >读取订单文件</text>
+<text x="684" y="174" font-size="15" font-weight="400" fill="#1e2023" >按列名读取</text>
+<text x="684" y="216" font-size="15" font-weight="400" fill="#1e2023" >查看第一条订单</text>
+<text x="668" y="258" font-size="16" font-weight="600" fill="#1e2023" >检查数据</text>
+<text x="684" y="300" font-size="15" font-weight="400" fill="#1e2023" >核对列名</text>
+<text x="684" y="342" font-size="15" font-weight="400" fill="#1e2023" >转换金额</text>
+<text x="668" y="384" font-size="16" font-weight="600" fill="#1e2023" >汇总订单</text>
+<text x="684" y="426" font-size="15" font-weight="400" fill="#1e2023" >保存结果</text>
+</g>
+<g id="cursor" transform="translate(39 228)">
+<circle id="ring" r="0" stroke="#3282f6" fill="none" stroke-width="2"/>
+<path transform="translate(0 0) scale(0.86)" d="M0 0L0 23L6 17L11 28L16 25L11 15L21 15Z" fill="#141516" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g></svg>

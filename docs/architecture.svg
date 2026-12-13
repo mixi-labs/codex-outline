@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="title">Codex Outline · Codex Desktop and the local Swift service</title>
+  <desc id="desc">The embedded MCP App exchanges messages with the Codex host. The host calls the Swift MCP server over stdio. Transcript reads the thread and scrolls to headings through macOS Accessibility. OutlineStore caches the current answer.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1l5 3-5 3" stroke="#677380" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1198" height="348" rx="20" fill="#fff" stroke="#d8dee4" stroke-width="2"/>
+  <g fill="#f5f7f9">
+    <rect x="22" y="22" width="1156" height="105" rx="12"/>
+    <rect x="22" y="223" width="1156" height="105" rx="12"/>
+  </g>
+  <g fill="#17202a" font-size="24" font-weight="600">
+    <text x="49" y="83">Codex Desktop</text>
+    <text x="49" y="284">Swift</text>
+  </g>
+  <g fill="#fff" stroke="#d6dce2" stroke-width="1.5">
+    <rect x="284" y="42" width="204" height="65" rx="10"/>
+    <rect x="552" y="42" width="174" height="65" rx="10"/>
+    <rect x="936" y="42" width="213" height="65" rx="10"/>
+    <rect x="284" y="243" width="204" height="65" rx="10"/>
+    <rect x="552" y="243" width="276" height="65" rx="10"/>
+    <rect x="936" y="243" width="213" height="65" rx="10"/>
+  </g>
+  <g fill="#18202a" font-size="23" font-weight="550" text-anchor="middle">
+    <text x="386" y="83">Thread</text>
+    <text x="639" y="83">MCP App</text>
+    <text x="1042" y="83">MCP Host</text>
+    <text x="386" y="284">Transcript</text>
+    <text x="690" y="284">OutlineStore</text>
+    <text x="1042" y="284">MCP Server</text>
+  </g>
+  <g fill="none" stroke="#677380" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)">
+    <path d="M386 115v120"/>
+    <path d="M1042 115v120"/>
+    <path d="M736 82h190"/>
+    <path d="M498 275h44"/>
+    <path d="M838 275h88"/>
+  </g>
+  <g fill="#166958" font-size="21" font-weight="500" text-anchor="middle">
+    <text x="831" y="67">postMessage</text>
+    <text x="411" y="183" text-anchor="start">macOS Accessibility</text>
+    <text x="1016" y="183" text-anchor="end">MCP · stdio</text>
+  </g>
+</svg>
