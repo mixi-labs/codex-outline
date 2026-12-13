@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import select
+import re
 import subprocess
 import sys
 
@@ -31,7 +32,7 @@ with subprocess.Popen([config["command"]], cwd=plugin, text=True,
             return json.loads(service.stdout.readline())["result"]
 
         info = call("initialize", protocolVersion="2025-11-25", capabilities={},
-                    clientInfo=dict(name="outline-tests", version="1"))["serverInfo"]
+                    clientInfo=dict(name="outline-tests", version="1"), _meta={"openai/locale":"zh-Hans-CN"})["serverInfo"]
         assert info == {"name": manifest["name"], "version": version}, info
         service.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         tools = call("tools/list")["tools"]
@@ -39,11 +40,54 @@ with subprocess.Popen([config["command"]], cwd=plugin, text=True,
         uri = next(t for t in tools if t["name"] == "open_outline")["_meta"]["ui"]["resourceUri"]
         assert uri == f"ui://codex-outline/panel-{version}.html"
         panel = call("resources/read", uri=uri)["contents"][0]["text"]
-        assert panel == (plugin / "panel.html").read_text()
+        defaults = re.search(r'<html lang="zh" data-system-language="(en|zh)">', panel)
+        assert defaults, "The session locale must be available before UI initialization"
+        template = (plugin / "panel.html").read_text()
+        assert panel == template.replace('<html lang="en" data-system-language="en">', defaults[0])
+        assert tools[0]["title"] == "当前回答大纲"
+        cases = [
+            ({"openai/locale":"EN_gb"}, "Outline"),
+            ({"webplus/i18n":"zh-TW"}, "当前回答大纲"),
+            ({"openai/locale":"fr-FR"}, "Outline" if defaults[1] == "en" else "当前回答大纲"),
+            ({}, "当前回答大纲")
+        ]
+        for meta, expected in cases:
+            localized = call("tools/list", _meta=meta)["tools"]
+            assert localized[0]["title"] == expected
+            assert [t["name"] for t in localized] == [t["name"] for t in tools]
+            assert all(t["description"].isascii() == (expected == "Outline") for t in localized)
+            result = call("tools/call", name="open_outline", arguments={}, _meta=meta)["_meta"]
+            assert result["language"] == ("en" if expected == "Outline" else "zh")
+            assert result["systemLanguage"] == defaults[1]
         assert f"version:'{version}'" in panel
         service.stdin.close()
         assert service.wait(timeout=5) == 0
     finally:
         if service.poll() is None:
             service.kill()
+# Override AppleLanguages for each child process only. Exercise the real
+# Foundation preference path without reading the active Codex conversation.
+for preferences, host, expected in [
+    (["zh-Hans-CN"], None, "zh"),
+    (["en-US"], "zh-HK", "zh"),
+    (["zh-Hans-CN"], "en-GB", "en"),
+    (["ja-JP", "zh-CN"], "fr-CA", "zh"),
+    (["ja-JP"], None, "en"),
+]:
+    languages = "(" + ",".join(json.dumps(tag) for tag in preferences) + ")"
+    params = dict(protocolVersion="2025-11-25", capabilities={}, clientInfo=dict(name="test",version="1"))
+    if host:
+        params["_meta"] = {"openai/locale":host}
+    requests = [
+        dict(id=1, jsonrpc="2.0", method="initialize", params=params),
+        dict(jsonrpc="2.0", method="notifications/initialized"),
+        dict(id=2, jsonrpc="2.0", method="tools/list"),
+    ]
+    run = subprocess.run([config["command"], "-AppleLanguages", languages], cwd=plugin, text=True,
+                         input="".join(json.dumps(item) + "\n" for item in requests),
+                         stdout=subprocess.PIPE, timeout=10, check=True)
+    tools = json.loads(run.stdout.splitlines()[-1])["result"]["tools"]
+    title = next(t["title"] for t in tools if t["name"] == "open_outline")
+    assert title == {"en":"Outline","zh":"当前回答大纲"}[expected], (preferences, host, title)
+
 print(f"Universal binary, code signature, MCP and panel {version} OK")

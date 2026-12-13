@@ -3,7 +3,7 @@ import ApplicationServices
 import Foundation
 
 typealias Object = [String: Any]
-let uri = "ui://codex-outline/panel-0.3.0.html"
+let uri = "ui://codex-outline/panel-0.4.0.html"
 let mime = "text/html;profile=mcp-app"
 let empty: Object = [:]
 let htmlURL = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
@@ -16,13 +16,20 @@ let readSchema: Object = [
 let jumpSchema: Object = ["type":"object", "properties":["id":["type":"string"]], "required":["id"], "additionalProperties":false]
 let panelMeta: Object = ["ui":["resourceUri":uri], "openai/ui":["entrypoints":[["type":"thread"]]]]
 let appOnly: Object = ["ui":["visibility":["app"]]]
-let tools: [Object] = [
-    ["name":"open_outline","title":"当前回答大纲","description":"打开当前回答的标题导航。","inputSchema":emptySchema,"_meta":panelMeta],
-    ["name":"read_outline","description":"读取前台 Codex 会话当前轮次的提问和回答标题。","inputSchema":readSchema,"_meta":appOnly,
-     "annotations":["readOnlyHint":true,"openWorldHint":false]],
-    ["name":"jump_to_heading","description":"定位到当前回答中的指定标题。","inputSchema":jumpSchema,"_meta":appOnly,
-     "annotations":["destructiveHint":false,"openWorldHint":false]]
-]
+var clientLanguage = ClientLanguage()
+func tools(in language: Language) -> [Object] {
+    [
+        ["name":"open_outline", "title":language.text("Outline", "当前回答大纲"),
+         "description":language.text("Open the outline for the current answer.", "打开当前回答的标题导航。"),
+         "inputSchema":emptySchema, "_meta":panelMeta],
+        ["name":"read_outline",
+         "description":language.text("Read the current question and answer headings in Codex.", "读取前台 Codex 会话当前轮次的提问和回答标题。"),
+         "inputSchema":readSchema, "_meta":appOnly, "annotations":["readOnlyHint":true,"openWorldHint":false]],
+        ["name":"jump_to_heading",
+         "description":language.text("Jump to a heading in the current answer.", "定位到当前回答中的指定标题。"),
+         "inputSchema":jumpSchema, "_meta":appOnly, "annotations":["destructiveHint":false,"openWorldHint":false]]
+    ]
+}
 
 let worker = DispatchQueue(label: "local.codexoutline.worker", qos: .userInitiated)
 func submitRefresh(complete: @escaping () -> Void) {
@@ -42,19 +49,24 @@ struct RPCError: Error {
 }
 let resource: Object = ["uri":uri,"name":"Codex Outline","mimeType":mime]
 func handle(_ method: String,_ p: Object) throws -> Object {
+    let system = Language.system()
+    let language = clientLanguage.resolve(method: method, params: p, system: system)
     switch method {
     case "initialize":
         let requested = p["protocolVersion"] as? String ?? ""
         let supported = ["2025-11-25","2025-06-18","2025-03-26","2024-11-05"]
         return ["protocolVersion":supported.contains(requested) ? requested : supported[0],
-                "capabilities":["tools":empty, "resources":empty], "serverInfo":["name":"codex-outline","version":"0.3.0"]]
+                "capabilities":["tools":empty, "resources":empty], "serverInfo":["name":"codex-outline","version":"0.4.0"]]
     case "ping": return empty
-    case "tools/list": return ["tools":tools]
+    case "tools/list": return ["tools":tools(in: language)]
     case "resources/list": return ["resources":[resource]]
     case "resources/templates/list": return ["resourceTemplates":[Object]()]
     case "resources/read":
-        guard p["uri"] as? String == uri else { throw RPCError(-32602,"Unknown resource") }
-        return ["contents":[["uri":uri,"mimeType":mime,"text":html]]]
+        guard p["uri"] as? String == uri else { throw RPCError(-32602,language.text("Unknown resource", "未知资源")) }
+        // Only the two enum values can enter the HTML.
+        let panel = html.replacingOccurrences(of: #"<html lang="en" data-system-language="en">"#,
+            with: #"<html lang="\#(language.rawValue)" data-system-language="\#(system.rawValue)">"#)
+        return ["contents":[["uri":uri,"mimeType":mime,"text":panel]]]
     case "tools/call":
         let args = p["arguments"] as? Object ?? empty
         var data = empty
@@ -62,16 +74,18 @@ func handle(_ method: String,_ p: Object) throws -> Object {
         case "open_outline": break
         case "read_outline":
             if let known = args["knownRevision"], !(known is String) {
-                throw RPCError(-32602, "Invalid revision")
+                throw RPCError(-32602, language.text("Invalid revision", "无效的大纲版本"))
             }
             data = store.read(knownRevision: args["knownRevision"] as? String)
         case "jump_to_heading":
-            guard let id = args["id"] as? String, UUID(uuidString:id) != nil else {throw RPCError(-32602,"Invalid heading id")}
+            guard let id = args["id"] as? String, UUID(uuidString:id) != nil else {throw RPCError(-32602,language.text("Invalid heading id", "无效的标题 ID"))}
             data = store.read(jump: id)
-        default: throw RPCError(-32602,"Unknown tool")
+        default: throw RPCError(-32602,language.text("Unknown tool", "未知工具"))
         }
-        return ["content":[Object](), "_meta":["outline":data]]
-    default: throw RPCError(-32601,"Unknown method")
+        // Locale hints can change even on an unchanged revision.
+        let meta: Object = ["outline":data, "language":language.rawValue, "systemLanguage":system.rawValue]
+        return ["content":[Object](), "_meta":meta]
+    default: throw RPCError(-32601,language.text("Unknown method", "未知方法"))
     }
 }
 func respond(to line: String) {

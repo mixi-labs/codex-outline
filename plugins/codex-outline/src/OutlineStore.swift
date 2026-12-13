@@ -12,7 +12,10 @@ final class OutlineStore {
     private var sections = [Section]()
     private var selected: Int?
     private var question = ""
-    private var message = ""
+    // Cache the state, not translated prose. A language switch does not
+    // require a new accessibility scan or a different revision.
+    private enum Status: String { case inactive, permission, chooseQuestion, staleHeading, noHeadings }
+    private var status: Status?
     private var revision = UUID().uuidString
     private var cached: Object = [:]
     private var lastScan: TimeInterval = 0
@@ -23,12 +26,12 @@ final class OutlineStore {
         self.monitor = monitor
     }
 
-    private func publish(_ newSections: [Section], question newQuestion: String = "", selected index: Int?, message newMessage: String) {
-        guard cached.isEmpty || sections != newSections || question != newQuestion || selected != index || message != newMessage else { return }
+    private func publish(_ newSections: [Section], question newQuestion: String = "", selected index: Int?, status newStatus: Status?) {
+        guard cached.isEmpty || sections != newSections || question != newQuestion || selected != index || status != newStatus else { return }
         question = newQuestion
         sections = newSections
         selected = index
-        message = newMessage
+        status = newStatus
         revision = UUID().uuidString
         var next = [AXUIElement: String]()
         let rows: [Object] = sections.map { section in
@@ -37,15 +40,16 @@ final class OutlineStore {
             return ["id": id, "title": section.title, "depth": section.depth]
         }
         ids = next
-        cached = ["revision": revision, "changed": true, "items": rows, "question": question, "message": message]
+        cached = ["revision": revision, "changed": true, "items": rows, "question": question]
+        if let status { cached["status"] = status.rawValue }
         if let selected { cached["selected"] = rows[selected]["id"] }
     }
 
-    private func unavailable(_ reason: String) {
+    private func unavailable(_ reason: Status) {
         reader = nil
         pid = nil
         lastScan = 0
-        publish([], selected: nil, message: reason)
+        publish([], selected: nil, status: reason)
     }
 
     func refreshFromEvent() {
@@ -67,13 +71,13 @@ final class OutlineStore {
 
     private func refresh(reason: Reason, jump: String? = nil) {
         guard let host = NSWorkspace.shared.frontmostApplication, host.bundleIdentifier == "com.openai.codex" else {
-            unavailable("切换到 Codex 对话后将显示大纲。")
+            unavailable(.inactive)
             return
         }
         let process = host.processIdentifier
         if pid != process || reader == nil {
             guard AXIsProcessTrusted() else {
-                unavailable("请在系统设置 → 隐私与安全性 → 辅助功能中允许桌面端访问，然后重新打开大纲。")
+                unavailable(.permission)
                 return
             }
             reader = Transcript(pid: process)
@@ -92,28 +96,28 @@ final class OutlineStore {
         if trace { fputs("scan \(reason.rawValue) t=\(now) listening=\(listening)\n", stderr) }
         let reading = reader.read()
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == process else {
-            unavailable("切换到 Codex 对话后将显示大纲。")
+            unavailable(.inactive)
             return
         }
         DispatchQueue.main.async { [monitor] in
             monitor.updateViewport(reading?.viewport ?? .zero, for: process)
         }
         guard let reading else {
-            publish([], selected: nil, message: "在左侧选择一个提问，或滚动到回答。")
+            publish([], selected: nil, status: .chooseQuestion)
             return
         }
         let items = reading.sections
         if let jump {
             // Resolve only against a fresh scan. An old button may outlive a turn.
             guard let target = items.firstIndex(where: { ids[$0.node] == jump }), reader.jump(to: items[target]) else {
-                publish(items, question: reading.question, selected: nil, message: "此标题已移出当前回答，请重新选择。")
+                publish(items, question: reading.question, selected: nil, status: .staleHeading)
                 lastScan = 0
                 return
             }
-            publish(items, question: reading.question, selected: target, message: "")
+            publish(items, question: reading.question, selected: target, status: nil)
             DispatchQueue.main.async { [monitor] in monitor.afterJump() }
             return
         }
-        publish(items, question: reading.question, selected: reading.selected, message: items.isEmpty ? "这次回答没有标题。" : "")
+        publish(items, question: reading.question, selected: reading.selected, status: items.isEmpty ? .noHeadings : nil)
     }
 }

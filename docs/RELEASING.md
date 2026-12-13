@@ -5,8 +5,9 @@ The source checkout uses `outline-local` for development. The release workflow c
 ## Check a candidate on macOS
 
 1. Set the same numeric version in the plugin manifest, the Swift server (including its panel URI), and the panel's `appInfo`. Update [the changelog](../CHANGELOG.md).
-2. Run `./scripts/build-dist.sh v0.3.0` from the repository root, substituting the candidate tag. The script requires Swift, the macOS SDK, and Python 3. It builds for macOS 13 or later and replaces only the generated `.build/dist` directory after validation.
-3. Run `./tests/marketplace.sh` with a Codex CLI that supports plugin marketplaces. It uses a temporary Git remote and an isolated Codex home. No GitHub credentials are needed.
+2. Run `./scripts/build-dist.sh v0.4.0` from the repository root, substituting the candidate tag. The script requires Swift, the macOS SDK, and Python 3. It builds for macOS 13 or later and replaces only the generated `.build/dist` directory after validation.
+3. Run `node tests/panel-i18n.mjs` with Chrome and `playwright-core` available. This tests language fallback, live changes and navigation with a simulated host.
+4. Run `./tests/marketplace.sh` with a Codex CLI that supports plugin marketplaces. It uses a temporary Git remote and an isolated Codex home. No GitHub credentials are needed.
 
 [The package check](../tests/check-package.py) verifies both CPU slices, the signature, MCP initialization, tool discovery, and the embedded panel. It runs the host's native slice. For a desktop check, open a local conversation with headings, select a heading, scroll the answer, and switch turns. Check the right-hand panel after each action.
 
@@ -15,8 +16,8 @@ The source checkout uses `outline-local` for development. The release workflow c
 Push the reviewed source to `main`. Once the build passes, tag the same commit and push the tag.
 
 ```sh
-git tag v0.3.0
-git push origin refs/tags/v0.3.0
+git tag v0.4.0
+git push origin refs/tags/v0.4.0
 ```
 
 The [workflow](../.github/workflows/marketplace.yml) checks pull requests and main with read-only repository access. A pushed version tag builds and tests the package, optionally notarizes it, then pushes a normal fast-forward commit to `dist` using the workflow token. Allow Actions to update that branch and restrict release tag creation to maintainers.

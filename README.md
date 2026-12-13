@@ -33,7 +33,7 @@ codex plugin marketplace add mixi-labs/codex-outline --ref dist && codex plugin 
 ## Open the outline
 
 1. In a local Codex thread, show the tabs at the top right. If tabs are already open, click **＋**.
-2. Choose **当前回答大纲** (Current answer outline). If the shortcut is missing, open the additional tools menu next to **Open**.
+2. Choose **Outline**. If the shortcut is missing, open the additional tools menu next to **Open**.
 3. If prompted, grant the named desktop app access under **System Settings → Privacy & Security → Accessibility**, then reopen the panel.
 
 ## Architecture
