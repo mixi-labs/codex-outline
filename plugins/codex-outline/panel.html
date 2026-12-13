@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en" data-system-language="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>当前回答大纲</title>
+<title>Outline</title>
 <style>
 :root {color-scheme:light dark;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:CanvasText}
 * {box-sizing:border-box}
@@ -27,19 +27,81 @@ button:focus-visible {outline:2px solid Highlight;outline-offset:-2px}
 </style>
 <header hidden>
   <h1 id="question"></h1>
-  <button type="button" id="toggle" aria-controls="question" aria-expanded="false" aria-label="展开提问" hidden></button>
+  <button type="button" id="toggle" aria-controls="question" aria-expanded="false" hidden></button>
 </header>
-<nav aria-label="当前回答的标题"></nav><p id="status" role="status">正在连接桌面端…</p>
+<nav></nav><p id="status" role="status"></p>
 <script>
 const nav = document.querySelector('nav');
 const status = document.querySelector('#status');
 const header = document.querySelector('header');
 const question = document.querySelector('#question');
 const toggle = document.querySelector('#toggle');
+const labels = {
+  en: {
+    title: 'Outline', navigation: 'Headings in the current answer',
+    expand: 'Expand question', collapse: 'Collapse question',
+    connecting: 'Connecting to Codex…',
+    inactive: 'Switch to a Codex conversation to see its outline.',
+    permission: 'Allow the desktop app in System Settings → Privacy & Security → Accessibility, then reopen the outline.',
+    chooseQuestion: 'Select a question on the left or scroll to an answer.',
+    staleHeading: 'This heading is no longer in the current answer. Select another heading.',
+    noHeadings: 'This answer has no headings.',
+    timeout: 'Connection timed out. Reopen the outline.',
+    readError: 'Could not read the answer. Reopen the outline.',
+    jumpError: 'Could not jump to this heading. Try selecting it again.',
+    connectionError: 'Could not connect to Codex. Reopen the outline.'
+  },
+  zh: {
+    title: '当前回答大纲', navigation: '当前回答的标题',
+    expand: '展开提问', collapse: '收起提问',
+    connecting: '正在连接桌面端…',
+    inactive: '切换到 Codex 对话后将显示大纲。',
+    permission: '请在系统设置 → 隐私与安全性 → 辅助功能中允许桌面端访问，然后重新打开大纲。',
+    chooseQuestion: '在左侧选择一个提问，或滚动到回答。',
+    staleHeading: '此标题已移出当前回答，请重新选择。',
+    noHeadings: '这次回答没有标题。',
+    timeout: '连接超时，请重新打开大纲。',
+    readError: '读取失败，请重新打开大纲。',
+    jumpError: '无法跳转到此标题，请重新选择。',
+    connectionError: '连接失败，请重新打开大纲。'
+  }
+};
+const root = document.documentElement;
+let systemLanguage = root.dataset.systemLanguage;
+let serviceLanguage = root.lang;
+let hostLocale = window.openai?.locale;
+let language;
+let statusKey = 'connecting';
+function supported(tag) {
+  if (typeof tag !== 'string') return;
+  return /^(en|zh)(?:[-_][a-z0-9]{1,8})*$/.exec(tag.trim().toLowerCase())?.[1];
+}
+function setStatus(key) {
+  statusKey = key;
+  const message = key ? labels[language][key] || labels[language].readError : '';
+  if (status.textContent !== message) status.textContent = message;
+  status.hidden = !message;
+}
+function labelToggle() {
+  toggle.setAttribute('aria-label', header.classList.contains('expanded') ? labels[language].collapse : labels[language].expand);
+}
+function localize() {
+  // UI context is per panel. The server also receives locale hints before
+  // the panel opens. Neither the prompt nor the WebView language is a setting.
+  const next = supported(hostLocale || serviceLanguage) || supported(systemLanguage) || 'en';
+  if (next === language) return;
+  language = next;
+  root.lang = language === 'zh' ? 'zh-CN' : 'en';
+  document.title = labels[language].title;
+  nav.setAttribute('aria-label', labels[language].navigation);
+  labelToggle();
+  setStatus(statusKey);
+}
+localize();
 function expandQuestion(expanded) {
   header.classList.toggle('expanded', expanded);
   toggle.setAttribute('aria-expanded', String(expanded));
-  toggle.setAttribute('aria-label', expanded ? '收起提问' : '展开提问');
+  labelToggle();
   question.scrollTop = 0;
 }
 function fitQuestion() {
@@ -76,7 +138,7 @@ function send(method, params, id) {
 function rpc(method, params) {
   const id = nextId++;
   return new Promise((resolve,reject) => {
-    const timer = setTimeout(() => {pending.delete(id); reject(new Error('连接超时，请重新打开大纲。'));}, 12000);
+    const timer = setTimeout(() => {pending.delete(id); reject(new Error('timeout'));}, 12000);
     pending.set(id,{resolve,reject,timer});
     send(method,params,id);
   });
@@ -84,11 +146,18 @@ function rpc(method, params) {
 window.addEventListener('message', event => {
   if (event.source !== window.parent || event.data?.jsonrpc !== '2.0') return;
   const msg = event.data;
+  if (msg.method === 'ui/notifications/host-context-changed') {
+    if (msg.params && Object.hasOwn(msg.params, 'locale')) {
+      hostLocale = msg.params.locale;
+      localize();
+    }
+    return;
+  }
   if (!pending.has(msg.id)) return;
   const task = pending.get(msg.id);
   clearTimeout(task.timer);
   pending.delete(msg.id);
-  if (msg.error) task.reject(new Error(msg.error.message)); else task.resolve(msg.result);
+  if (msg.error) task.reject(new Error('rpc')); else task.resolve(msg.result);
 });
 function render(data, fromClick = false) {
   const items = data.items || [];
@@ -125,9 +194,7 @@ function render(data, fromClick = false) {
       button.removeAttribute('aria-current');
     }
   });
-  const message = data.message || '';
-  if (status.textContent !== message) status.textContent = message;
-  status.hidden = !message;
+  setStatus(data.status);
 
   // Only a new answer or a real change of section may move the directory.
   // The next poll after manual scrolling never recenters a stationary selection.
@@ -153,8 +220,12 @@ async function perform(id) {
       arguments: args
     });
     if (request !== sequence) return;
-    const data = result?._meta?.outline;
-    if (result?.isError || !data) throw new Error('读取失败，请重新打开大纲。');
+    const meta = result?._meta;
+    const data = meta?.outline;
+    if (result?.isError || !data) throw new Error('rpc');
+    serviceLanguage = meta.language ?? serviceLanguage;
+    systemLanguage = meta.systemLanguage ?? systemLanguage;
+    localize();
     if (data.changed === false) return;
     render(data, Boolean(id));
     revision = data.revision;
@@ -164,7 +235,8 @@ async function perform(id) {
 }
 function errorMessage(e) {
   revision = undefined;
-  render({items:[],message:e.message || '连接失败，请重新打开大纲。'});
+  const failure = !ready ? 'connectionError' : jumping ? 'jumpError' : 'readError';
+  render({items:[],status:e.message === 'timeout' ? 'timeout' : failure});
 }
 async function refresh() {
   if (!ready || document.hidden || busy || jumping) return;
@@ -185,7 +257,9 @@ nav.addEventListener('click',async event => {
 });
 document.addEventListener('visibilitychange',() => {if (!document.hidden) refresh();});
 (async () => {
-  await rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'codex-outline',version:'0.3.0'},appCapabilities:{}});
+  const init = await rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'codex-outline',version:'0.4.0'},appCapabilities:{}});
+  hostLocale = init?.hostContext?.locale ?? hostLocale;
+  localize();
   send('ui/notifications/initialized',{});
   ready = true;
   await refresh();

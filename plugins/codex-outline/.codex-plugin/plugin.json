@@ -1,1 +1,10 @@
-{"name":"codex-outline","version":"0.3.0","description":"当前回答的多级标题与原文跳转","mcpServers":"./.mcp.json","interface":{"displayName":"Codex Outline","shortDescription":"在对话右侧浏览当前回答的标题"}}
+{
+  "name": "codex-outline",
+  "version": "0.4.0",
+  "description": "Navigate the current answer by heading. 按多级标题浏览当前回答并跳转到原文。",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Codex Outline",
+    "shortDescription": "Clickable answer outline · 当前回答大纲"
+  }
+}
