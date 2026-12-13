@@ -1,61 +1,61 @@
 # Codex Outline
 
-**简体中文** · [English](README_EN.md) · [更新记录](CHANGELOG.md) · [MIT](LICENSE)
+**English** · [简体中文](README_CN.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
 
-在 macOS 版 Codex 里，给**当前回答**加一个可点击的多级目录。用左侧锚点选中提问，再从右侧大纲跳到想看的章节。
+A clickable outline for the **current answer** in Codex desktop on macOS. Pick a question on the left, then jump to a section from the outline on the right.
 
-![切换到「如何批量导出订单到 CSV？」，点击「写入 CSV 文件」跳转，滚动正文时大纲同步高亮。](docs/orders-csv-zh.gif)
+![Switch to the question about exporting orders to CSV, click “Write the CSV file,” then scroll to see the outline follow the answer.](docs/orders-csv-en.gif)
 
-- **切换提问**　大纲只显示这一轮回答的标题。顶部的长问题默认显示两行，点击可展开。
-- **跳转章节**　点击任意一级标题，正文滚动到对应位置。
-- **浏览目录**　滚动正文时，高亮跟随当前章节。单独滚动目录时，正文停在原处。
+- **Switch turns.** The panel lists headings from one answer at a time. Click the two-line preview to expand a long question.
+- **Jump to a section.** Click a heading at any level to bring the corresponding passage into view.
+- **Browse ahead.** The highlight follows the answer as you scroll. Scroll the outline independently to keep your place in the answer.
 
-## 安装
+## Install
 
-需要 macOS 13+、支持会话工具面板的 Codex 桌面端、支持 `codex plugin` 的 CLI 和 Git。
+Requires macOS 13+, Codex desktop with thread tool panels, a CLI that supports `codex plugin`, and Git.
 
-**方式一　在终端运行**
+**Option 1 · Run in your terminal**
 
 ```sh
 codex plugin marketplace add mixi-labs/codex-outline --ref dist && codex plugin add codex-outline@mixi-labs
 ```
 
-**方式二　发给 Codex**
+**Option 2 · Send this to Codex**
 
-> 请从 <https://github.com/mixi-labs/codex-outline/tree/dist> 安装 Codex Outline 插件，并确认插件已启用。
+> Install the Codex Outline plugin from <https://github.com/mixi-labs/codex-outline/tree/dist> and verify that it’s enabled.
 
-## 更新与卸载
+## Update and uninstall
 
-**更新**　`codex plugin marketplace upgrade mixi-labs`
+**Update** · `codex plugin marketplace upgrade mixi-labs`
 
-**卸载**　`codex plugin remove codex-outline@mixi-labs`
+**Uninstall** · `codex plugin remove codex-outline@mixi-labs`
 
-## 首次使用
+## Open the outline
 
-1. 在 Codex 本地会话右上角点击 **显示标签页**。已有标签页时，点击 **＋**。
-2. 选择 **当前回答大纲**。如果快捷方式里没有，展开「打开」旁的 **更多工具和快捷方式选项**。
-3. 如果提示缺少权限，在 **系统设置 → 隐私与安全性 → 辅助功能** 中为提示所指的桌面程序授权，然后重新打开大纲。
+1. In a local Codex thread, show the tabs at the top right. If tabs are already open, click **＋**.
+2. Choose **当前回答大纲** (Current answer outline). If the shortcut is missing, open the additional tools menu next to **Open**.
+3. If prompted, grant the named desktop app access under **System Settings → Privacy & Security → Accessibility**, then reopen the panel.
 
-## 插件架构
+## Architecture
 
-Codex 将 [MCP App 面板](plugins/codex-outline/panel.html) 嵌入会话右侧，并把面板的工具调用转发给[本地 Swift 服务](plugins/codex-outline/src/main.swift)。服务通过 [macOS 辅助功能 API](https://developer.apple.com/documentation/applicationservices/axuielement) 读取正文并执行跳转。
+Codex embeds the [MCP App panel](plugins/codex-outline/panel.html) beside the conversation and forwards its tool calls to a [local Swift service](plugins/codex-outline/src/main.swift). The service uses the [macOS Accessibility API](https://developer.apple.com/documentation/applicationservices/axuielement) to read and navigate the thread.
 
-![Codex 桌面端托管正文和面板。面板经宿主调用本地 MCP 服务，服务通过辅助功能 API 访问正文。](docs/architecture.svg)
+![Codex hosts the thread and panel. The panel calls the local MCP server through the host, and the server accesses the thread through macOS Accessibility.](docs/architecture.svg)
 
-**读取大纲**　[Transcript](plugins/codex-outline/src/Transcript.swift) 根据提问在视口中的位置确定当前轮次，从已渲染的标题构建层级。[OutlineStore](plugins/codex-outline/src/OutlineStore.swift) 缓存提问、标题和当前章节。可见面板每秒调用一次 `read_outline`，版本未变时跳过重绘。
+**Reading the outline.** [Transcript](plugins/codex-outline/src/Transcript.swift) uses question positions in the viewport to identify the current turn and builds a hierarchy from rendered headings. [OutlineStore](plugins/codex-outline/src/OutlineStore.swift) caches the question, headings, and active section. The visible panel calls `read_outline` once per second and skips rendering when the revision is unchanged.
 
-**跳转原文**　面板调用 `jump_to_heading` 并传入标题 ID。服务重新检查目标是否仍属于当前回答，再请求系统滚动到对应元素。
+**Jumping to a passage.** The panel passes a heading ID to `jump_to_heading`. The service checks that the target still belongs to the current answer before asking macOS to scroll it into view.
 
-**数据范围**　插件只处理前台 Codex 窗口中已加载的内容。插件本身不读取历史会话文件，不将提问和标题写入磁盘，也不调用外部模型或网络服务。
+**Data scope.** The plugin works with content loaded in the foreground Codex window. It does not read session files, write questions or headings to disk, or call external models or network services.
 
-## 常见问题
+## Troubleshooting
 
-**找不到大纲入口？** 在「设置 → 插件」中确认 Codex Outline 已启用。关闭后重新启用，再打开新的大纲标签页。
+**Missing panel?** Check Codex Outline under Settings → Plugins. Toggle it off and on, then open a new outline tab.
 
-**左侧提问锚点不见了？** Codex 根据正文宽度显示锚点。收起项目侧边栏，或向右拖动大纲分隔线。
+**Missing question markers?** Codex hides them when the thread is narrow. Collapse the project sidebar or drag the panel divider to the right.
 
-**大纲为空或轮次不对？** 先聚焦目标窗口，再把对应提问滚动到可见区域。普通加粗文字不会进入目录。读不到提问时，面板会隐藏顶部的提问区域。
+**Empty outline or wrong answer?** Focus the intended window and bring the question into view. Bold text alone does not count as a heading. The panel hides the question area when the text is unavailable.
 
-## 开发与发布
+## Development and releases
 
-推送版本标签后，[GitHub Actions](.github/workflows/marketplace.yml) 会构建并验证双架构程序，将插件发布到 `dist` 分支。源码保留在 `main`。详见[发布指南](docs/RELEASING.md)。
+When a version tag is pushed, [GitHub Actions](.github/workflows/marketplace.yml) builds and checks the universal executable, then publishes the plugin to `dist`. Source stays on `main`. See the [release guide](docs/RELEASING.md).
