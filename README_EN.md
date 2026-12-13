@@ -4,7 +4,7 @@
 
 A clickable outline for the **current answer** in Codex desktop on macOS. Pick a question on the left, then jump to a section from the outline on the right.
 
-![Switch to the question about exporting orders to CSV, click “Write the CSV file,” then scroll to see the outline follow the answer.](docs/demo-en.gif)
+![Switch to the question about exporting orders to CSV, click “Write the CSV file,” then scroll to see the outline follow the answer.](docs/orders-csv-en.gif)
 
 - **Switch turns.** The panel lists headings from one answer at a time. Click the two-line preview to expand a long question.
 - **Jump to a section.** Click a heading at any level to bring the corresponding passage into view.
