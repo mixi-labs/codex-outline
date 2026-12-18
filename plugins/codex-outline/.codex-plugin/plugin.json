@@ -1,6 +1,6 @@
 {
   "name": "codex-outline",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Navigate the current answer by heading. 按多级标题浏览当前回答并跳转到原文。",
   "mcpServers": "./.mcp.json",
   "interface": {

@@ -8,42 +8,67 @@
 * {box-sizing:border-box}
 html, body {height:100%;overflow:hidden}
 body {margin:0;display:flex;flex-direction:column;background:Canvas}
-header {position:relative;flex:none;margin:0 18px 4px;padding:14px 5px 11px;border-bottom:1px solid color-mix(in srgb,CanvasText 10%,transparent)}
-#question {margin:0;font:500 13px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:color-mix(in srgb,CanvasText 70%,Canvas);white-space:pre-line;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-header.long #question {margin-right:24px;cursor:pointer}
+header {flex:none;margin:0 18px 4px;padding:14px 5px 11px;border-bottom:1px solid color-mix(in srgb,CanvasText 10%,transparent)}
+header:not([hidden]) {display:flex;align-items:flex-start;gap:2px}
+#question {flex:1;min-width:0;min-height:20px;margin:0;font:500 13px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:color-mix(in srgb,CanvasText 70%,Canvas);white-space:pre-line;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+header.long #question {cursor:pointer}
 header.expanded #question {display:block;max-height:35vh;overflow-y:auto;overscroll-behavior:contain}
-#toggle {position:absolute;top:11px;right:-2px;width:26px;height:26px;padding:0;border:0;border-radius:6px}
+header button {flex:none;width:26px;height:26px;margin:-3px 0;padding:0;border:0;border-radius:6px}
+#fold svg {display:block;margin:auto}
+#fold[aria-expanded=true] .outward, #fold[aria-expanded=false] .inward {display:none}
 #toggle::after {content:"";display:block;margin:auto;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 #toggle[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
 nav {display:grid;align-content:start;gap:2px;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:0 12px 32px}
 nav:empty {display:none}
-button {appearance:none;background:transparent;border:0;border-inline-start:2px solid transparent;border-radius:2px;color:inherit;cursor:pointer;text-align:start;font:inherit;padding:6px 9px;padding-inline-start:calc(9px + var(--depth,0)*13px);overflow-wrap:anywhere}
-button[data-root] {font-weight:600;margin-top:6px}
+nav > div {border-inline-start:2px solid transparent;border-radius:2px;padding-inline-start:calc(6px + var(--depth)*13px)}
+nav > div:not([hidden]) {display:flex;align-items:flex-start}
+nav > div:has([data-root]) {margin-top:6px}
+button {appearance:none;background:transparent;border:0;border-radius:3px;color:inherit;cursor:pointer;text-align:start;font:inherit;overflow-wrap:anywhere}
+button[data-id] {flex:1;min-width:0;padding:6px 6px 6px 3px}
+button[data-root] {font-weight:600}
+nav.nested button[data-id]:first-child {margin-inline-start:22px}
+.branch {flex:none;width:22px;height:26px;margin-top:3px;padding:0;border-radius:5px}
+.branch::after {content:"";display:block;margin:auto;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateX(-1px) rotate(-45deg)}
+.branch[aria-expanded=true]::after {transform:translateY(-2px) rotate(45deg)}
 button:not([data-root]) {font-size:13px;color:color-mix(in srgb,CanvasText 76%,Canvas)}
 button:hover {background:color-mix(in srgb,currentColor 6%,transparent)}
-nav button[aria-current=true] {color:CanvasText;background:color-mix(in srgb,currentColor 7%,transparent);border-inline-start-color:currentColor;font-weight:600}
+nav > div:has([aria-current=true]) {background:color-mix(in srgb,currentColor 7%,transparent);border-inline-start-color:currentColor}
+nav button[aria-current=true] {color:CanvasText;font-weight:600}
 button:focus-visible {outline:2px solid Highlight;outline-offset:-2px}
 #status {margin:8px 22px;color:GrayText}
 </style>
 <header hidden>
   <h1 id="question"></h1>
   <button type="button" id="toggle" aria-controls="question" aria-expanded="false" hidden></button>
+  <button type="button" id="fold" aria-controls="headings" aria-expanded="true" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 12h16"/>
+      <path class="inward" d="m8 4 4 4 4-4M8 20l4-4 4 4"/>
+      <path class="outward" d="m8 8 4-4 4 4M8 16l4 4 4-4"/>
+    </svg>
+  </button>
 </header>
-<nav></nav><p id="status" role="status"></p>
+<nav id="headings"></nav><p id="status" role="status"></p>
 <script>
 const nav = document.querySelector('nav');
 const status = document.querySelector('#status');
 const header = document.querySelector('header');
 const question = document.querySelector('#question');
 const toggle = document.querySelector('#toggle');
+const fold = document.querySelector('#fold');
+let collapsed = false;
+let folded = new Set();
+let currentOutline;
 const labels = {
   en: {
     title: 'Outline', navigation: 'Headings in the current answer',
     expand: 'Expand question', collapse: 'Collapse question',
+    expandAll: 'Expand all', collapseAll: 'Collapse all',
+    expandSection: 'Expand ', collapseSection: 'Collapse ',
     connecting: 'Connecting to Codex…',
-    inactive: 'Switch to a Codex conversation to see its outline.',
+    inactive: 'Bring the Codex window to the front to load the outline.',
     permission: 'Allow the desktop app in System Settings → Privacy & Security → Accessibility, then reopen the outline.',
-    chooseQuestion: 'Select a question on the left or scroll to an answer.',
+    detecting: 'Waiting for the current answer to load…',
     staleHeading: 'This heading is no longer in the current answer. Select another heading.',
     noHeadings: 'This answer has no headings.',
     timeout: 'Connection timed out. Reopen the outline.',
@@ -54,10 +79,12 @@ const labels = {
   zh: {
     title: '当前回答大纲', navigation: '当前回答的标题',
     expand: '展开提问', collapse: '收起提问',
+    expandAll: '全部展开', collapseAll: '全部折叠',
+    expandSection: '展开', collapseSection: '折叠',
     connecting: '正在连接桌面端…',
-    inactive: '切换到 Codex 对话后将显示大纲。',
+    inactive: '请将 Codex 窗口切到前台以加载大纲。',
     permission: '请在系统设置 → 隐私与安全性 → 辅助功能中允许桌面端访问，然后重新打开大纲。',
-    chooseQuestion: '在左侧选择一个提问，或滚动到回答。',
+    detecting: '正在等待当前回答加载…',
     staleHeading: '此标题已移出当前回答，请重新选择。',
     noHeadings: '这次回答没有标题。',
     timeout: '连接超时，请重新打开大纲。',
@@ -85,6 +112,16 @@ function setStatus(key) {
 function labelToggle() {
   toggle.setAttribute('aria-label', header.classList.contains('expanded') ? labels[language].collapse : labels[language].expand);
 }
+function labelFold() {
+  fold.title = collapsed ? labels[language].expandAll : labels[language].collapseAll;
+  fold.setAttribute('aria-label', fold.title);
+  fold.setAttribute('aria-expanded', String(!collapsed));
+}
+function labelBranch(arrow) {
+  const action = arrow.ariaExpanded === 'true' ? 'collapseSection' : 'expandSection';
+  const label = labels[language][action] + arrow.nextElementSibling.textContent;
+  if (arrow.ariaLabel !== label) arrow.ariaLabel = label;
+}
 function localize() {
   // UI context is per panel. The server also receives locale hints before
   // the panel opens. Neither the prompt nor the WebView language is a setting.
@@ -95,6 +132,8 @@ function localize() {
   document.title = labels[language].title;
   nav.setAttribute('aria-label', labels[language].navigation);
   labelToggle();
+  labelFold();
+  nav.querySelectorAll('.branch').forEach(labelBranch);
   setStatus(statusKey);
 }
 localize();
@@ -106,13 +145,20 @@ function expandQuestion(expanded) {
 }
 function fitQuestion() {
   // Measure at full width so the chevron itself cannot cause an extra line.
-  header.classList.remove('long');
+  toggle.hidden = true;
   const long = !header.hidden && question.scrollHeight > 2 * parseFloat(getComputedStyle(question).lineHeight) + 1;
   header.classList.toggle('long', long);
   toggle.hidden = !long;
   if (!long && header.classList.contains('expanded')) expandQuestion(false);
 }
 toggle.addEventListener('click', () => expandQuestion(!header.classList.contains('expanded')));
+fold.addEventListener('click', () => {
+  collapsed = !collapsed;
+  folded.clear();
+  previousSelection = -1;
+  manualScrollUntil = 0;
+  render(currentOutline);
+});
 question.addEventListener('click', () => {
   if (!toggle.hidden && window.getSelection().isCollapsed) toggle.click();
 });
@@ -121,6 +167,9 @@ const pending = new Map();
 let nextId = 1;
 let busy = false;
 let ready = false;
+let starting = false;
+let disposed = false;
+let pollTimer;
 let previousSelection = -1;
 let manualScrollUntil = 0;
 function markManualScroll() {
@@ -146,6 +195,21 @@ function rpc(method, params) {
 window.addEventListener('message', event => {
   if (event.source !== window.parent || event.data?.jsonrpc !== '2.0') return;
   const msg = event.data;
+  // Host requests use their own IDs, which can overlap our pending calls.
+  if (msg.method === 'ui/resource-teardown') {
+    disposed = true;
+    ready = false;
+    ++sequence;
+    clearInterval(pollTimer);
+    for (const task of pending.values()) {
+      clearTimeout(task.timer);
+      task.reject(new Error('disposed'));
+    }
+    pending.clear();
+    window.parent.postMessage({jsonrpc:'2.0', id:msg.id, result:{}}, '*');
+    return;
+  }
+  if (disposed) return;
   if (msg.method === 'ui/notifications/host-context-changed') {
     if (msg.params && Object.hasOwn(msg.params, 'locale')) {
       hostLocale = msg.params.locale;
@@ -153,54 +217,115 @@ window.addEventListener('message', event => {
     }
     return;
   }
-  if (!pending.has(msg.id)) return;
+  if (msg.method || !pending.has(msg.id)) return;
   const task = pending.get(msg.id);
   clearTimeout(task.timer);
   pending.delete(msg.id);
   if (msg.error) task.reject(new Error('rpc')); else task.resolve(msg.result);
 });
+let currentTurn, savedPosition;
 function render(data, fromClick = false) {
+  // Clear stale controls immediately. Keep only the position until AX confirms the turn.
+  if (data.status === 'detecting' && currentTurn) {
+    savedPosition = {turn:currentTurn, top:nav.scrollTop, collapsed, folded, expanded:header.classList.contains('expanded'),
+                     questionTop:question.scrollTop, selected:previousSelection};
+  }
+  const resume = data.turn && data.turn === savedPosition?.turn ? savedPosition : null;
+  if (data.status !== 'detecting') savedPosition = undefined;
+  const switched = currentTurn && currentTurn !== data.turn;
+  currentTurn = data.turn;
+  currentOutline = data;
   const items = data.items || [];
-  const selected = items.findIndex(item => item.id === data.selected);
+  const canFold = items[0]?.depth === 0 && items.some(item => item.depth > 0);
+  const foldWasVisible = !fold.hidden;
+  fold.toggleAttribute('hidden', !canFold);
+  nav.classList.toggle('nested', canFold);
+  if (resume || switched || !canFold) {
+    collapsed = resume?.collapsed ?? false;
+    folded = resume?.folded ?? new Set();
+  }
+  let selected = items.findIndex(item => item.id === data.selected);
   // AX handles can be renewed without a change in the visible answer.
   const first = nav.firstElementChild;
   const prompt = data.question || '';
-  const changedQuestion = question.textContent !== prompt;
+  const changedQuestion = switched || question.textContent !== prompt;
   if (changedQuestion) {
     question.textContent = prompt;
-    header.hidden = !prompt;
     expandQuestion(false);
+  }
+  if (changedQuestion || foldWasVisible !== canFold) {
+    header.hidden = !prompt && !canFold;
     fitQuestion();
   }
   const newAnswer = changedQuestion || (items.length > 0 && (!first || first.textContent !== items[0].title));
   while (nav.childElementCount > items.length) nav.lastElementChild.remove();
+  // Jump IDs can change after reactivation. Distinguish repeated headings within this turn.
+  const occurrences = new Map();
+  let hiddenBy = -1;
+  let openRoot = false;
   items.forEach((item, index) => {
-    let button = nav.children[index];
-    if (!button) {
-      button = document.createElement('button');
+    let row = nav.children[index];
+    if (!row) {
+      row = document.createElement('div');
+      const button = document.createElement('button');
       button.type = 'button';
-      nav.append(button);
+      row.append(button);
+      nav.append(row);
     }
+    const button = row.lastElementChild;
     if (button.textContent !== item.title) button.textContent = item.title;
     if (button.dataset.id !== item.id) button.dataset.id = item.id;
     const depth = String(Math.min(5,item.depth));
-    if (button.style.getPropertyValue('--depth') !== depth) {
+    if (row.style.getPropertyValue('--depth') !== depth) {
       button.toggleAttribute('data-root', item.depth === 0);
-      button.style.setProperty('--depth', depth);
+      row.style.setProperty('--depth', depth);
     }
-    if (index === selected) {
-      if (!button.hasAttribute('aria-current')) button.setAttribute('aria-current','true');
+    if (hiddenBy >= 0 && item.depth <= items[hiddenBy].depth) hiddenBy = -1;
+    row.toggleAttribute('hidden', hiddenBy >= 0);
+    if (hiddenBy >= 0 && index === selected) selected = hiddenBy;
+    let arrow = button.previousElementSibling;
+    if (items[index + 1]?.depth > item.depth) {
+      const name = item.depth + ':' + item.title;
+      const occurrence = occurrences.get(name) || 0;
+      occurrences.set(name, occurrence + 1);
+      const key = occurrence + ':' + name;
+      if (!arrow) {
+        arrow = document.createElement('button');
+        arrow.type = 'button';
+        arrow.className = 'branch';
+        row.prepend(arrow);
+      }
+      if (collapsed && item.depth === 0) folded.add(key);
+      const closed = folded.has(key);
+      if (item.depth === 0 && !closed) openRoot = true;
+      if (closed && hiddenBy < 0) hiddenBy = index;
+      if (arrow.dataset.branch !== key) arrow.dataset.branch = key;
+      if (arrow.ariaExpanded !== String(!closed)) arrow.ariaExpanded = String(!closed);
+      labelBranch(arrow);
     } else {
-      button.removeAttribute('aria-current');
+      arrow?.remove();
     }
   });
+  collapsed = canFold && !openRoot;
+  if (fold.ariaExpanded !== String(!collapsed)) labelFold();
+  const active = nav.children[selected]?.lastElementChild;
+  const previous = nav.querySelector('[aria-current]');
+  if (previous !== active) {
+    previous?.removeAttribute('aria-current');
+    active?.setAttribute('aria-current','true');
+  }
   setStatus(data.status);
 
   // Only a new answer or a real change of section may move the directory.
   // The next poll after manual scrolling never recenters a stationary selection.
-  if (newAnswer) nav.scrollTop = 0;
+  if (resume) {
+    expandQuestion(resume.expanded && !toggle.hidden);
+    question.scrollTop = resume.questionTop;
+    nav.scrollTop = resume.top;
+    previousSelection = resume.selected;
+  } else if (newAnswer) nav.scrollTop = 0;
   const follow = selected !== previousSelection && performance.now() >= manualScrollUntil;
-  if (selected >= 0 && !fromClick && (newAnswer || follow)) {
+  if (selected >= 0 && !fromClick && ((newAnswer && !resume) || follow)) {
     const bounds = nav.getBoundingClientRect();
     const row = nav.children[selected].getBoundingClientRect();
     if (row.top < bounds.top) nav.scrollTop += row.top - bounds.top;
@@ -226,7 +351,11 @@ async function perform(id) {
     serviceLanguage = meta.language ?? serviceLanguage;
     systemLanguage = meta.systemLanguage ?? systemLanguage;
     localize();
-    if (data.changed === false) return;
+    if (data.changed === false) {
+      if (id && data.status === 'staleHeading') setStatus('staleHeading');
+      else if (!id && (statusKey === 'staleHeading' || statusKey === 'jumpError')) setStatus();
+      return;
+    }
     render(data, Boolean(id));
     revision = data.revision;
   } catch (error) {
@@ -234,8 +363,9 @@ async function perform(id) {
   }
 }
 function errorMessage(e) {
+  if (jumping) return setStatus('jumpError');
   revision = undefined;
-  const failure = !ready ? 'connectionError' : jumping ? 'jumpError' : 'readError';
+  const failure = ready ? 'readError' : 'connectionError';
   render({items:[],status:e.message === 'timeout' ? 'timeout' : failure});
 }
 async function refresh() {
@@ -244,8 +374,16 @@ async function refresh() {
   try {await perform();} catch(e) {errorMessage(e);} finally {busy = false;}
 }
 nav.addEventListener('click',async event => {
-  const id = event.target.closest('button')?.dataset.id;
-  if (!id || jumping) return;
+  const button = event.target.closest('button');
+  const key = button?.dataset.branch;
+  if (key) {
+    if (!folded.delete(key)) folded.add(key);
+    collapsed = false;
+    render(currentOutline, true);
+    return;
+  }
+  const id = button?.dataset.id;
+  if (!ready || !id || jumping) return;
   jumping = true;
   try {
     await perform(id);
@@ -255,15 +393,33 @@ nav.addEventListener('click',async event => {
     jumping = false;
   }
 });
-document.addEventListener('visibilitychange',() => {if (!document.hidden) refresh();});
-(async () => {
-  const init = await rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'codex-outline',version:'0.4.0'},appCapabilities:{}});
+async function initialize() {
+  const init = await rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'codex-outline',version:'0.5.0'},appCapabilities:{}});
+  if (disposed) return;
   hostLocale = init?.hostContext?.locale ?? hostLocale;
   localize();
   send('ui/notifications/initialized',{});
   ready = true;
   await refresh();
-  setInterval(refresh,1000);
-})().catch(errorMessage);
+  // A panel can open before a restored thread exposes its accessibility tree.
+  // Retry briefly, then let the normal visible-panel refresh take over.
+  for (const delay of [200, 400]) {
+    if (disposed || statusKey !== 'detecting' || document.hidden) break;
+    await new Promise(resolve => setTimeout(resolve, delay));
+    if (statusKey === 'detecting') await refresh();
+  }
+  if (!disposed) pollTimer = setInterval(refresh,1000);
+}
+async function activate() {
+  if (disposed || starting) return;
+  if (ready) return refresh();
+  starting = true;
+  try { await initialize(); }
+  catch (e) { if (!disposed) errorMessage(e); }
+  finally { starting = false; }
+}
+window.addEventListener('focus',activate);
+document.addEventListener('visibilitychange',() => {if (!document.hidden) activate();});
+activate();
 </script>
 </html>
