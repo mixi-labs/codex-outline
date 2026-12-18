@@ -1,6 +1,8 @@
 """Verify a built marketplace and exercise MCP without reading the foreground app."""
 import json
 from pathlib import Path
+import os
+import tempfile
 import select
 import re
 import subprocess
@@ -21,7 +23,10 @@ binary = plugin / config["command"]
 subprocess.run(["xcrun", "lipo", str(binary), "-verify_arch", "arm64", "x86_64"], check=True)
 subprocess.run(["codesign", "--verify", "--strict", "--all-architectures", str(binary)], check=True)
 
-with subprocess.Popen([config["command"]], cwd=plugin, text=True,
+# Never depend on, or monitor, the developer's Codex settings in these tests.
+sandbox = tempfile.TemporaryDirectory()
+test_env = dict(os.environ, CODEX_HOME=sandbox.name)
+with subprocess.Popen([config["command"]], cwd=plugin, text=True, env=test_env,
                       stdin=subprocess.PIPE, stdout=subprocess.PIPE) as service:
     try:
         def call(method, **params):
@@ -44,12 +49,12 @@ with subprocess.Popen([config["command"]], cwd=plugin, text=True,
         assert defaults, "The session locale must be available before UI initialization"
         template = (plugin / "panel.html").read_text()
         assert panel == template.replace('<html lang="en" data-system-language="en">', defaults[0])
-        assert tools[0]["title"] == "当前回答大纲"
+        assert tools[0]["title"] == "大纲"
         cases = [
             ({"openai/locale":"EN_gb"}, "Outline"),
-            ({"webplus/i18n":"zh-TW"}, "当前回答大纲"),
-            ({"openai/locale":"fr-FR"}, "Outline" if defaults[1] == "en" else "当前回答大纲"),
-            ({}, "当前回答大纲")
+            ({"webplus/i18n":"zh-TW"}, "大纲"),
+            ({"openai/locale":"fr-FR"}, "Outline" if defaults[1] == "en" else "大纲"),
+            ({}, "大纲")
         ]
         for meta, expected in cases:
             localized = call("tools/list", _meta=meta)["tools"]
@@ -83,11 +88,47 @@ for preferences, host, expected in [
         dict(jsonrpc="2.0", method="notifications/initialized"),
         dict(id=2, jsonrpc="2.0", method="tools/list"),
     ]
-    run = subprocess.run([config["command"], "-AppleLanguages", languages], cwd=plugin, text=True,
+    run = subprocess.run([config["command"], "-AppleLanguages", languages], cwd=plugin, text=True, env=test_env,
                          input="".join(json.dumps(item) + "\n" for item in requests),
                          stdout=subprocess.PIPE, timeout=10, check=True)
     tools = json.loads(run.stdout.splitlines()[-1])["result"]["tools"]
     title = next(t["title"] for t in tools if t["name"] == "open_outline")
-    assert title == {"en":"Outline","zh":"当前回答大纲"}[expected], (preferences, host, title)
+    assert title == {"en":"Outline","zh":"大纲"}[expected], (preferences, host, title)
 
+# A single long-lived MCP process must handle both in-place saves and the
+# atomic file replacements used by desktop settings. Simulate a Chinese Mac.
+prefs = Path(sandbox.name) / "config.toml"
+prefs.write_text('[desktop]\nlocaleOverride = "en-US"\n')
+with subprocess.Popen([config["command"], "-AppleLanguages", '("zh-Hans-CN")'],
+                      cwd=plugin, text=True, env=test_env,
+                      stdin=subprocess.PIPE, stdout=subprocess.PIPE) as service:
+    try:
+        def expect_change(title):
+            assert select.select([service.stdout], [], [], 5)[0], "Missing list_changed"
+            assert json.loads(service.stdout.readline()) == {
+                "jsonrpc":"2.0", "method":"notifications/tools/list_changed"}
+            assert call("tools/list")["tools"][0]["title"] == title
+
+        init = call("initialize", protocolVersion="2025-11-25", capabilities={},
+                    clientInfo=dict(name="outline-tests", version="1"))
+        assert init["capabilities"]["tools"]["listChanged"]
+        service.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
+        assert call("tools/list")["tools"][0]["title"] == "Outline"
+        prefs.write_text('[desktop]\nlocaleOverride = "zh-CN"\n')
+        expect_change("大纲")
+        replacement = prefs.with_suffix(".tmp")
+        replacement.write_text('[desktop]  # ui\n localeOverride = "en" # English\n')
+        replacement.replace(prefs)
+        expect_change("Outline")
+        prefs.write_text('[desktop]\nlocaleOverride = "en-GB"\n')
+        assert not select.select([service.stdout], [], [], 0.4)[0], "Redundant notification"
+        prefs.write_text('[other]\nlocaleOverride = "en"\n[desktop]\nlocaleOverride = "fr"\n')
+        expect_change("大纲")
+        assert call("tools/list", _meta={"openai/locale":"en"})["tools"][0]["title"] == "Outline"
+        service.stdin.close()
+        assert service.wait(timeout=5) == 0
+    finally:
+        if service.poll() is None:
+            service.kill()
+sandbox.cleanup()
 print(f"Universal binary, code signature, MCP and panel {version} OK")

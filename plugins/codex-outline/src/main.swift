@@ -3,7 +3,7 @@ import ApplicationServices
 import Foundation
 
 typealias Object = [String: Any]
-let uri = "ui://codex-outline/panel-0.4.0.html"
+let uri = "ui://codex-outline/panel-0.5.0.html"
 let mime = "text/html;profile=mcp-app"
 let empty: Object = [:]
 let htmlURL = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
@@ -19,7 +19,7 @@ let appOnly: Object = ["ui":["visibility":["app"]]]
 var clientLanguage = ClientLanguage()
 func tools(in language: Language) -> [Object] {
     [
-        ["name":"open_outline", "title":language.text("Outline", "当前回答大纲"),
+        ["name":"open_outline", "title":language.text("Outline", "大纲"),
          "description":language.text("Open the outline for the current answer.", "打开当前回答的标题导航。"),
          "inputSchema":emptySchema, "_meta":panelMeta],
         ["name":"read_outline",
@@ -32,15 +32,18 @@ func tools(in language: Language) -> [Object] {
 }
 
 let worker = DispatchQueue(label: "local.codexoutline.worker", qos: .userInitiated)
-func submitRefresh(complete: @escaping () -> Void) {
-    worker.async {
-        autoreleasepool { store.refreshFromEvent() }
-        DispatchQueue.main.async { complete() }
-    }
+let desktop = DesktopLanguage(queue: worker)
+var listedLanguage: Language?
+func refresh(contextChanged: Bool) {
+    worker.async { store.refreshFromEvent(contextChanged: contextChanged) }
 }
-let scheduler = RefreshScheduler(submit: submitRefresh)
-let monitor = EventMonitor(scheduler: scheduler)
-let store = OutlineStore(monitor: monitor)
+func expireLease() {
+    worker.async { store.expire() }
+}
+let scheduler = RefreshScheduler { refresh(contextChanged: false) }
+let monitor = EventMonitor(scheduler: scheduler, contextChanged: { refresh(contextChanged: true) },
+                           expired: expireLease)
+let store = OutlineStore(queue: worker, monitor: monitor)
 
 struct RPCError: Error {
     let code: Int
@@ -48,17 +51,21 @@ struct RPCError: Error {
     init(_ code: Int,_ message: String) {self.code = code; self.message = message}
 }
 let resource: Object = ["uri":uri,"name":"Codex Outline","mimeType":mime]
-func handle(_ method: String,_ p: Object) throws -> Object {
+func handle(_ method: String, _ p: Object, reply: @escaping (Object) -> Void) throws -> Object? {
     let system = Language.system()
-    let language = clientLanguage.resolve(method: method, params: p, system: system)
+    if method == "initialize" || method == "tools/list" { desktop.refresh() }
+    let language = clientLanguage.resolve(method: method, params: p, system: system, desktop: desktop.current)
     switch method {
     case "initialize":
+        listedLanguage = nil
         let requested = p["protocolVersion"] as? String ?? ""
         let supported = ["2025-11-25","2025-06-18","2025-03-26","2024-11-05"]
         return ["protocolVersion":supported.contains(requested) ? requested : supported[0],
-                "capabilities":["tools":empty, "resources":empty], "serverInfo":["name":"codex-outline","version":"0.4.0"]]
+                "capabilities":["tools":["listChanged":true] as Object, "resources":empty], "serverInfo":["name":"codex-outline","version":"0.5.0"]]
     case "ping": return empty
-    case "tools/list": return ["tools":tools(in: language)]
+    case "tools/list":
+        listedLanguage = language
+        return ["tools":tools(in: language)]
     case "resources/list": return ["resources":[resource]]
     case "resources/templates/list": return ["resourceTemplates":[Object]()]
     case "resources/read":
@@ -69,22 +76,23 @@ func handle(_ method: String,_ p: Object) throws -> Object {
         return ["contents":[["uri":uri,"mimeType":mime,"text":panel]]]
     case "tools/call":
         let args = p["arguments"] as? Object ?? empty
-        var data = empty
+        func result(_ data: Object) -> Object {
+            let meta: Object = ["outline":data, "language":language.rawValue, "systemLanguage":system.rawValue]
+            return ["content":[Object](), "_meta":meta]
+        }
         switch p["name"] as? String {
-        case "open_outline": break
+        case "open_outline": return result(empty)
         case "read_outline":
             if let known = args["knownRevision"], !(known is String) {
                 throw RPCError(-32602, language.text("Invalid revision", "无效的大纲版本"))
             }
-            data = store.read(knownRevision: args["knownRevision"] as? String)
+            return result(store.read(knownRevision: args["knownRevision"] as? String))
         case "jump_to_heading":
             guard let id = args["id"] as? String, UUID(uuidString:id) != nil else {throw RPCError(-32602,language.text("Invalid heading id", "无效的标题 ID"))}
-            data = store.read(jump: id)
+            store.jump(id: id) { reply(result($0)) }
+            return nil
         default: throw RPCError(-32602,language.text("Unknown tool", "未知工具"))
         }
-        // Locale hints can change even on an unchanged revision.
-        let meta: Object = ["outline":data, "language":language.rawValue, "systemLanguage":system.rawValue]
-        return ["content":[Object](), "_meta":meta]
     default: throw RPCError(-32601,language.text("Unknown method", "未知方法"))
     }
 }
@@ -97,19 +105,34 @@ func respond(to line: String) {
         }
         guard let id = input["id"] else {return}
         response["id"] = id
-        response["result"] = try handle(method,input["params"] as? Object ?? empty)
+        guard let result = try handle(method, input["params"] as? Object ?? empty, reply: { result in
+            writeMessage(["jsonrpc":"2.0", "id":id, "result":result])
+        }) else { return }
+        response["result"] = result
     } catch let e as RPCError {
         response["error"] = ["code":e.code,"message":e.message] as Object
     } catch {
         response["error"] = ["code":-32700,"message":"Invalid JSON"] as Object
     }
-    if let data = try? JSONSerialization.data(withJSONObject:response) {
+    writeMessage(response)
+}
+
+func writeMessage(_ message: Object) {
+    if let data = try? JSONSerialization.data(withJSONObject:message) {
         FileHandle.standardOutput.write(data + Data([10]))
     }
 }
 
-// Reading stdin must never block the observer run loop. Backpressure on
-// this thread keeps responses ordered and bounds the number of pending reads.
+desktop.onChange = {
+    guard let previous = listedLanguage else { return }
+    let current = clientLanguage.resolve(method: "tools/list", params: empty,
+                                         system: Language.system(), desktop: desktop.current)
+    guard previous != current else { return }
+    listedLanguage = current
+    writeMessage(["jsonrpc":"2.0", "method":"notifications/tools/list_changed"])
+}
+
+// Serialize MCP state and stdout. A jump replies by ID after AX validation.
 DispatchQueue.global(qos: .userInitiated).async {
     while let line = readLine() {
         worker.sync { autoreleasepool { respond(to: line) } }

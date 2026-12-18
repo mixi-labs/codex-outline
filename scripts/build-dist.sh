@@ -27,6 +27,13 @@ market['interface']['displayName'] = 'Mixi Labs'
 (pathlib.Path(sys.argv[1]) / path).write_text(json.dumps(market, indent=2) + '\n')
 PY
 
+xcrun swiftc -swift-version 5 "$src/src/Transcript.swift" tests/turn-selection.swift -o "$tmp/check-turns"
+"$tmp/check-turns"
+
+xcrun swiftc -swift-version 5 "$src/src/Transcript.swift" "$src/src/OutlineStore.swift" \
+  tests/outline-store.swift -o "$tmp/check-store"
+"$tmp/check-store"
+
 for arch in arm64 x86_64; do
   xcrun swiftc -swift-version 5 -O -target "$arch-apple-macos13.0" \
     "$src/src/"*.swift -o "$tmp/outline-$arch"

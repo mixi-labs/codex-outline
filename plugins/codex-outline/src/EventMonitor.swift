@@ -10,29 +10,35 @@ final class EventMonitor {
     private var wheelSource: CFRunLoopSource?
     private var pid: pid_t?
     private var viewport = CGRect.zero
-    private var activityObserver: NSObjectProtocol?
+    private let activityObserver: NSKeyValueObservation
     private let expiry = DispatchSource.makeTimerSource(queue: .main)
 
-    init(scheduler: RefreshScheduler) {
+    private let contextChanged: () -> Void
+
+    init(scheduler: RefreshScheduler, contextChanged: @escaping () -> Void, expired: @escaping () -> Void) {
+        self.contextChanged = contextChanged
         self.scheduler = scheduler
-        expiry.setEventHandler { [weak self] in self?.stop() }
+        // Keep the workspace's foreground value current even when the first
+        // read is in the background or the AX lease has expired.
+        activityObserver = NSWorkspace.shared.observe(\.frontmostApplication) { _, _ in
+            contextChanged()
+        }
+        expiry.setEventHandler { [weak self] in
+            self?.stop()
+            expired()
+        }
         expiry.activate()
     }
 
     // A closed, hidden or disconnected panel stops renewing this lease.
     func renew(for process: pid_t) -> Bool {
-        expiry.schedule(deadline: .now() + 4)
+        expiry.schedule(deadline: .now() + OutlineStore.lease)
         if pid != process {
             stop()
             pid = process
             scheduler.start()
             observeAccessibility(process)
             observeWheel()
-            activityObserver = NSWorkspace.shared.notificationCenter.addObserver(
-                forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
-            ) { [weak self] _ in
-                self?.scheduler.changed()
-            }
         }
         return observer != nil && tap != nil
     }
@@ -52,8 +58,6 @@ final class EventMonitor {
         }
         if let wheelSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), wheelSource, .commonModes) }
         if let tap { CFMachPortInvalidate(tap) }
-        if let activityObserver { NSWorkspace.shared.notificationCenter.removeObserver(activityObserver) }
-        activityObserver = nil
         observer = nil
         wheelSource = nil
         tap = nil
@@ -63,10 +67,11 @@ final class EventMonitor {
 
     private func observeAccessibility(_ process: pid_t) {
         var handle: AXObserver?
-        let result = AXObserverCreate(process, { _, _, _, context in
+        let result = AXObserverCreate(process, { _, _, name, context in
             guard let context else { return }
             let monitor = Unmanaged<EventMonitor>.fromOpaque(context).takeUnretainedValue()
-            monitor.scheduler.changed()
+            if name as String == "AXFocusedWindowChanged" { monitor.contextChanged() }
+            else { monitor.scheduler.changed() }
         }, &handle)
         guard result == .success, let handle else { return }
         let app = AXUIElementCreateApplication(process)
